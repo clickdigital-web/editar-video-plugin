@@ -4,7 +4,7 @@
 
 ## Composição
 - **Nada cobre o rosto de quem fala.** Palavras gigantes, carimbos, cards e títulos ficam **abaixo do queixo** (≈ 50% da altura para baixo em 9:16). Confira a posição **com o zoom aplicado** naquele trecho.
-- **Tela dividida = pessoa recortada na frente do painel**, cabeça inteira (nunca cortar o topo da cabeça). O recorte (`remove-background`) vai por cima do painel; o conteúdo do painel desvia da cabeça.
+- **Tela dividida = pessoa recortada na frente do painel**, cabeça inteira (nunca cortar o topo da cabeça). O recorte (`remove-background`) vai por cima do painel; o conteúdo do painel desvia da cabeça. Alternativa sem recorte (vídeos longos): `layout: "bloco"`, com o vídeo condensado num bloco embaixo e o painel na largura toda em cima.
 - Durante a tela dividida a pessoa está na metade de baixo: **a legenda sai** (o texto vai para o painel de cima).
 - Frase de impacto em tela cheia: fundo da marca + pessoa recortada **na frente**, texto abaixo do rosto. Nunca desfocar/cobrir o rosto enquanto a pessoa fala.
 - Respeite a área segura do Reels: nada essencial nos ~15% de baixo nem na faixa direita.

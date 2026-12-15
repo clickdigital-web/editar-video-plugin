@@ -4,7 +4,7 @@ Uso: python rodar.py recortar_trechos <cliente>/vid-N [--margem 0.5] [--qualidad
 
 Lê vid-N/trabalho/edicao.json e vid-N/trabalho/cortado.mp4. Um elemento precisa de recorte quando é
 {"tipo":"custom"} com componente TelaDividida ou CartelaFrase (ou qualquer elemento com "recorte": true);
-"recorte": false desliga. Para cada um:
+"recorte": false desliga. TelaDividida com props.layout "bloco" não usa recorte. Para cada um:
   1. calcula a janela [inicio - margem, fim + 1 quadro] no tempo do cortado.mp4 (trechos próximos viram um só);
   2. extrai essa janela quadro a quadro (filtro trim por número de quadro, sem -c copy, que cai no keyframe);
   3. roda `hyperframes remove-background` só nela -> trabalho/recortes/recorte-<hash>.webm;
@@ -35,6 +35,8 @@ PECAS_COM_RECORTE = {"TelaDividida", "CartelaFrase"}
 def precisa_recorte(e: dict) -> bool:
     if "recorte" in e:
         return bool(e["recorte"])
+    if (e.get("props") or {}).get("layout") == "bloco":  # TelaDividida em bloco: vídeo condensado, sem recorte
+        return False
     return e.get("tipo") == "custom" and e.get("componente") in PECAS_COM_RECORTE
 
 

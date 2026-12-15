@@ -16,7 +16,8 @@ Extras do plano: `"duracaoExtra": s` (tela final depois do vídeo, só com músi
 ## Regras de composição (padrão geral — valem sempre)
 - **Rosto livre:** palavra gigante, carimbo, card e título ficam **abaixo do queixo** (≈ `topo` 0.5 da altura para baixo em 9:16). Confira com o zoom do trecho aplicado: zoom amplia a partir do centro e empurra o rosto para cima/baixo.
 - **Tela dividida com a pessoa na frente:** recorte **só os trechos usados**, nunca o vídeo inteiro (o recorte é lento: ≈ 5 min para 20 s). Primeiro gere o `edicao.json` com as peças `TelaDividida`/`CartelaFrase` já no lugar (sem `arquivo`); depois rode `python rodar.py recortar_trechos <cliente>/vid-N` (`--simular` mostra os trechos e quanto do vídeo será recortado). O script extrai cada trecho com 0,5 s de margem antes, roda o `remove-background` só nele e grava `arquivo` + `recorteInicio` em cada peça; a margem fica fora da tela. Rode de novo sempre que regerar o `edicao.json` (no fim do `gerar_edicao.py`): trechos sem mudança são reaproveitados na hora. Outro efeito seu que use recorte: `"recorte": true` no elemento e `trimRecorte(elemento, fps)` (de `pecas/base.ts`) no `trimBefore`. A cabeça fica inteira, por cima do painel. Ajuste `deslocamento` para a cabeça não sair do quadro.
-- Na tela dividida e na cartela a legenda sai (`ocultarLegenda: true`): o texto vai para o painel.
+- **Tela dividida em bloco (sem recorte):** `"layout": "bloco"` nas props da `TelaDividida` condensa o vídeo num bloco arredondado embaixo (enquadramento centro-topo, rosto inteiro) e o painel ocupa a largura toda no topo. Não precisa de recorte de fundo, então é a escolha para vídeos longos, trechos longos de painel ou quando o recorte fica ruim (cabelo, objetos na mão, fundo parecido com a roupa). Ajuste `topo` (0.37), `margem` (0.035) e `foco` (0.15; aumente se a cabeça ficar colada no topo do bloco). A legenda pode ficar: cai sobre o peito, dentro do bloco — confira no quadro que não cobre o rosto.
+- Na tela dividida com recorte e na cartela a legenda sai (`ocultarLegenda: true`): o texto vai para o painel.
 - **Ancore os tempos nas palavras**, nunca em segundos fixos: gere o `edicao.json` com um script (`vid-N/trabalho/gerar_edicao.py`) que procura as palavras em `cortado.palavras.json` (`idx('palavra', n)` → início/fim). Um ajuste de corte depois não desalinha nada.
 
 ## Peças prontas do modelo (Remotion)
@@ -25,7 +26,7 @@ Já vêm no projeto (`src/pecas/`, atualizadas com o plugin) e usam só a marca.
 | peça | para quê | props principais |
 |---|---|---|
 | `PalavraGigante` | palavra-chave que bate na tela (fonte `impacto` da marca) | `texto`, `topo` (0.505), `tamanho`, `rotacao`, `tarja` |
-| `TelaDividida` | painel em cima + pessoa recortada embaixo, na frente | `modo` `cards` (`cards`, `titulo`, `tituloDepois`, `troca`) ou `ondas` (`linhas`, `monograma`/`usarLogo`), `deslocamento`; `arquivo` = recorte |
+| `TelaDividida` | painel em cima + pessoa embaixo: recortada na frente (padrão) ou em bloco | `modo` `cards` (`cards`, `titulo`, `tituloDepois`, `troca`) ou `ondas` (`linhas`, `monograma`/`usarLogo`); `layout` `recorte` (`deslocamento`; `arquivo` = recorte) ou `bloco` (`topo`, `margem`, `foco`) |
 | `Carimbo` | virada com flash e tremor | `texto` (`\n` quebra), `topo` (0.52) |
 | `CartelaFrase` | frase-tese em tela cheia, pessoa recortada na frente | `linhas` [{t, ini, estilo titulo/fino/impacto/tarja}], `topo`; `arquivo` = recorte |
 | `Encerramento` | logo/monograma desenhado + nome + CTA + @ | `nome`, `papel`, `cta`, `arroba`, `usarLogo` |

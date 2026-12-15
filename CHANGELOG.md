@@ -28,6 +28,7 @@ Primeira versão estável. Substitui todas as versões anteriores.
 - Legenda do modelo sempre centralizada (palavra só ocupa espaço quando é dita), com tarja opcional (`destaque_fundo`) e palavras-chave por índice (`legendaDestaques`); `legendaRemover` tira palavras só da legenda.
 - **Recorte de fundo só nos trechos usados.** Novo script `recortar_trechos`: lê o `edicao.json`, extrai do `cortado.mp4` só as janelas das peças com recorte (`TelaDividida`, `CartelaFrase` ou `"recorte": true`), com 0,5 s de margem antes, roda o `remove-background` nelas e grava `arquivo` + `recorteInicio` no plano. Num vídeo longo com poucos trechos recortados, o tempo cai na mesma proporção.
 - Recortes nomeados pelo hash dos quadros do trecho: depois de mudar o corte, só os trechos alterados são recortados de novo.
+- `TelaDividida` com `layout: "bloco"`: o vídeo se condensa num bloco arredondado embaixo (enquadramento centro-topo) e o painel ocupa a largura toda no topo, sem recorte de fundo. Indicado para vídeos e trechos longos; `recortar_trechos` pula essas peças.
 - Peças: `trimRecorte(elemento, fps)` em `pecas/base.ts` (sem `recorteInicio`, aceita também um recorte do vídeo inteiro).
 - `duracaoExtra` no `edicao.json`: tela final só com música, sem sobra de gravação.
 - Fontes: fonte variável registrada com a faixa de pesos; papel `impacto` opcional; prancha converte `.woff2` para TTF, aplica o peso e desenha a tarja.

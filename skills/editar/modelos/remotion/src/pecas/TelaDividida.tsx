@@ -45,10 +45,9 @@ const Card: React.FC<{marca: Marca; c: CardP; x: number; y: number; rot: number;
 );
 
 // Modo "cards": dois cards entram dos lados; em `troca` (s) trocam de lugar num arco ("confunde", "versus").
-const Cards: React.FC<{marca: Marca; rest: Record<string, unknown>}> = ({marca, rest}) => {
+const Cards: React.FC<{marca: Marca; rest: Record<string, unknown>; H?: number}> = ({marca, rest, H = 960}) => {
   const frame = useCurrentFrame();
   const {fps, width} = useVideoConfig();
-  const H = 960;
   const [a, b] = ((rest.cards as CardP[]) ?? [{texto: 'A', claro: true}, {texto: 'B'}]).slice(0, 2);
   const troca = rest.troca === undefined ? 1e9 : Number(rest.troca) * fps;
   const w = width * 0.41;
@@ -85,10 +84,9 @@ const Cards: React.FC<{marca: Marca; rest: Record<string, unknown>}> = ({marca, 
 };
 
 // Modo "ondas": logo/monograma pulsando em ondas + linhas de texto que entram no tempo da fala.
-const OndasTexto: React.FC<{marca: Marca; rest: Record<string, unknown>}> = ({marca, rest}) => {
+const OndasTexto: React.FC<{marca: Marca; rest: Record<string, unknown>; H?: number}> = ({marca, rest, H = 960}) => {
   const frame = useCurrentFrame();
   const {fps, width} = useVideoConfig();
-  const H = 960;
   const linhas = (rest.linhas as Linha[]) ?? [];
   const cx = width / 2;
   const cy = H * 0.19;
@@ -143,18 +141,68 @@ const OndasTexto: React.FC<{marca: Marca; rest: Record<string, unknown>}> = ({ma
 };
 
 /**
- * Tela dividida: painel animado na metade de cima; a pessoa desliza para a metade de baixo
- * e, com o recorte (elemento.arquivo = webm com alfa do remove-background), fica NA FRENTE do painel, cabeça inteira.
- * props: modo 'cards' | 'ondas', deslocamento (px que a pessoa desce; padrão 520 — ajuste para a cabeça não sair do quadro),
- *        cards [{texto, sub, claro}], titulo, tituloDepois, troca (s), separador | linhas [{t, ini, estilo}], monograma, usarLogo
- * Esconda a legenda neste trecho (ocultarLegenda: true): a pessoa está na metade de baixo.
+ * Layout "bloco": o vídeo da pessoa se condensa num bloco arredondado embaixo (enquadramento centro-topo, rosto preservado)
+ * e o painel ocupa a largura toda no topo. Não usa recorte de fundo: bom para trechos longos.
+ * props extras: topo (0.37 — onde o bloco começa, fração da altura), margem (0.035 — laterais/base, fração da largura),
+ *               foco (0.15 — posição vertical do enquadramento no bloco: 0 = topo do quadro, 0.5 = centro).
  */
-export const TelaDividida: React.FC<PropsPeca> = ({marca, elemento, duracaoFrames, video, ...rest}) => {
+// Cor da marca com transparência (qualquer formato de cor CSS).
+const alfa = (c: string, pct: number) => `color-mix(in srgb, ${c} ${pct.toFixed(1)}%, transparent)`;
+
+const Bloco: React.FC<PropsPeca & {p: number; fonteVideo: string; trim: number}> = ({marca, p, fonteVideo, trim, ...rest}) => {
+  const {width, height} = useVideoConfig();
+  const topo = height * Number(rest.topo ?? 0.37);
+  const mg = width * Number(rest.margem ?? 0.035);
+  const foco = Number(rest.foco ?? 0.15);
+  const raio = width * 0.045 * p;
+  const sec = cor(marca, 'secundaria', '#888');
+  return (
+    <AbsoluteFill>
+      <AbsoluteFill style={{background: cor(marca, 'fundo', '#111'), opacity: Math.min(1, p * 1.5)}} />
+      <div style={{position: 'absolute', left: 0, top: 0, width, height: topo, overflow: 'hidden', opacity: p, transform: `translateY(${-40 * (1 - p)}px)`}}>
+        {rest.modo === 'ondas' ? <OndasTexto marca={marca} rest={rest} H={topo} /> : <Cards marca={marca} rest={rest} H={topo} />}
+      </div>
+      {fonteVideo ? (
+        <div
+          style={{
+            position: 'absolute',
+            left: mg * p,
+            top: topo * p,
+            width: width - 2 * mg * p,
+            height: height - topo * p - mg * p,
+            borderRadius: raio,
+            overflow: 'hidden',
+            border: `2px solid ${alfa(sec, 40 * p)}`,
+            boxShadow: `0 ${20 * p}px ${60 * p}px rgba(0,0,0,${0.5 * p}), 0 ${6 * p}px ${28 * p}px ${alfa(sec, 35 * p)}`,
+          }}
+        >
+          <Video src={staticFile(fonteVideo)} muted trimBefore={trim} objectFit="cover" style={{width: '100%', height: '100%', objectPosition: `50% ${interpolate(p, [0, 1], [50, foco * 100])}%`}} />
+        </div>
+      ) : null}
+    </AbsoluteFill>
+  );
+};
+
+/**
+ * Tela dividida: painel animado em cima e a pessoa embaixo. Dois layouts (prop `layout`):
+ * - 'recorte' (padrão): a pessoa desliza para a metade de baixo e, com o recorte (elemento.arquivo = webm com alfa do
+ *   remove-background), fica NA FRENTE do painel, cabeça inteira. Esconda a legenda (ocultarLegenda: true).
+ * - 'bloco': o vídeo se condensa num bloco arredondado embaixo e o painel ocupa a largura toda no topo (ver Bloco acima).
+ *   Não precisa de recorte (recortar_trechos pula); a legenda pode ficar, pois cai sobre o peito, dentro do bloco.
+ * props: modo 'cards' | 'ondas', deslocamento (layout recorte: px que a pessoa desce; padrão 520 — ajuste para a cabeça
+ *        não sair do quadro), cards [{texto, sub, claro}], titulo, tituloDepois, troca (s), separador |
+ *        linhas [{t, ini, estilo}], monograma, usarLogo
+ */
+export const TelaDividida: React.FC<PropsPeca> = (props) => {
+  const {marca, elemento, duracaoFrames, video, ...rest} = props;
   const frame = useCurrentFrame();
   const {fps, width, height} = useVideoConfig();
   const entra = mola(frame, fps, 0, {damping: 16, stiffness: 140});
   const sai = interpolate(frame, [duracaoFrames - 9, duracaoFrames], [0, 1], clamp);
   const p = Math.max(0, entra - sai * sai);
+  if (rest.layout === 'bloco') {
+    return <Bloco {...props} p={p} fonteVideo={String(rest.video ?? video ?? '')} trim={Math.round(elemento.inicio * fps)} />;
+  }
   const desloc = Number(rest.deslocamento ?? 520);
   const meio = height / 2;
   const fonteVideo = String(rest.video ?? video ?? '');
