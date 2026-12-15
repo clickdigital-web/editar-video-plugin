@@ -1,0 +1,12 @@
+{
+  "name": "click-video",
+  "owner": { "name": "Click" },
+  "description": "Plugins da Click para produção de vídeo com Claude Code.",
+  "plugins": [
+    {
+      "name": "editar-video",
+      "source": "./",
+      "description": "Edição de vídeo com a cara da marca: do material bruto ao Reels final."
+    }
+  ]
+}

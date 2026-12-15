@@ -1,0 +1,43 @@
+# editar-video · Claude Code plugin
+
+**From raw footage to a finished, on-brand Reel.** A [Claude Code](https://code.claude.com) plugin that runs the whole editing workflow in phases:
+
+- sets up its own environment;
+- studies the client's visual identity (website, Instagram, logo);
+- analyzes and researches references;
+- cuts by speech or by montage;
+- adds motion graphics and word-by-word captions in the brand's colors and fonts;
+- adds licensed sound;
+- renders, checks its own output and exports.
+
+The plugin speaks Brazilian Portuguese by default. Phase guides and script help are in Portuguese.
+
+## Install
+
+```
+/plugin marketplace add clickdigitalmkt/editar-video
+/plugin install editar-video@click-video
+```
+
+Then open Claude Code in a working folder, put footage in `vid-1/bruto/`, and run `/editar-video:editar vid-1`.
+
+## Phases
+0. Environment check and auto-install: Node, ffmpeg, Python, Whisper, yt-dlp, Remotion, HyperFrames.
+1. Brief.
+2. Brand identity → `marcas/<client>/brand.json` and a brand board (approval).
+3. References: download, rhythm, energy and beat analysis, effect research (approval).
+4. Cut. Speech mode uses word-level transcription; montage mode uses shots and beats (approval).
+5. Motion and captions. Remotion composes the video; HyperFrames registry blocks are used when available.
+6. Audio: SFX and music with a credits file, and automatic music ducking under speech.
+7. Preview, render and self-check of cuts, captions, colors and loudness (approval).
+8. Export: -14 LUFS MP4, `.srt` and credits.
+
+## Requirements and costs
+Claude Code (desktop app recommended) on Windows, macOS or Linux. Python, Node 22+ and ffmpeg are installed automatically if missing.
+
+Everything is free by default: local Whisper, Remotion, HyperFrames and ffmpeg. Optional paid services are ElevenLabs Scribe, the Gemini-based collage b-roll and the Remotion company license. Remotion is free for individuals and teams of up to 3 people.
+
+Third-party license notes (onetake and lemo-opuscar are non-commercial) and credits are in the [Portuguese README](README.md).
+
+## License
+[MIT](LICENSE) © Click

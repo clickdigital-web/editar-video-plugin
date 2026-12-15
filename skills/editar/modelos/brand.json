@@ -1,0 +1,35 @@
+{
+  "nome": "Nome do cliente",
+  "coleta": {
+    "site": "https://...",
+    "instagram": "https://instagram.com/...",
+    "arquivos": [],
+    "data": "AAAA-MM-DD"
+  },
+  "cores": {
+    "primaria": "#1A1A1A",
+    "secundaria": "#3D3D3D",
+    "destaque": "#FFD400",
+    "fundo": "#0E0E0E",
+    "texto": "#FFFFFF"
+  },
+  "fontes": {
+    "titulo": { "familia": "Montserrat", "peso": 800, "origem": "google" },
+    "texto": { "familia": "Inter", "peso": 500, "origem": "google" },
+    "legenda": { "familia": "Montserrat", "peso": 900, "origem": "google" }
+  },
+  "legenda": {
+    "cor": "#FFFFFF",
+    "destaque": "#FFD400",
+    "fundo": null,
+    "contorno": "#000000",
+    "caixa_alta": true,
+    "palavras_por_pagina": 3,
+    "posicao": "terco-inferior",
+    "animacao": "pop"
+  },
+  "logo": "assets/logo.png",
+  "tom": "Ex.: direto, bem-humorado, técnico sem jargão",
+  "estilo_visual": "Ex.: minimalista, alto contraste, fotos quentes, muito espaço negativo",
+  "notas": "Ex.: nunca usar vermelho; logo sempre no canto superior direito"
+}

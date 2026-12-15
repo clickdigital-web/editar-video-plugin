@@ -1,0 +1,51 @@
+// Props da composição "Edicao" — geradas por scripts/renderizar.py a partir de trabalho/edicao.json + brand.json.
+export type Marca = {
+  nome?: string;
+  cores: Record<string, string>;
+  fontes: Record<string, {familia: string; peso?: number; origem?: 'google' | 'local'; arquivo?: string}>;
+  legenda?: {
+    cor?: string;
+    destaque?: string;
+    fundo?: string | null;
+    contorno?: string | null;
+    caixa_alta?: boolean;
+    palavras_por_pagina?: number;
+    posicao?: 'terco-inferior' | 'centro' | 'superior';
+    animacao?: 'pop' | 'subir' | 'nenhuma';
+  };
+  logo?: string | null; // caminho dentro de public/
+};
+
+export type Palavra = {texto: string; inicioMs: number; fimMs: number};
+
+export type Elemento = {
+  tipo: 'titulo' | 'chamada' | 'logo' | 'insert' | 'imagem' | 'zoom' | 'custom';
+  inicio: number; // segundos no vídeo final
+  duracao: number;
+  texto?: string;
+  subtexto?: string;
+  arquivo?: string; // dentro de public/ (insert, imagem, peças do HyperFrames)
+  inicioFonte?: number; // insert: de onde começa no arquivo (s)
+  posicao?: 'topo' | 'centro' | 'baixo' | 'canto';
+  intensidade?: number; // zoom: 1.08 = 8%
+  componente?: string; // custom: nome registrado em efeitos/index.ts
+  props?: Record<string, unknown>;
+  ocultarLegenda?: boolean;
+};
+
+export type Som = {arquivo: string; inicio: number; volume?: number};
+
+export type EdicaoProps = {
+  video: string; // dentro de public/
+  largura: number;
+  altura: number;
+  fps: number;
+  duracaoSegundos: number;
+  marca: Marca;
+  palavras: Palavra[];
+  legendaAtiva: boolean;
+  elementos: Elemento[];
+  sons: Som[];
+  musica?: {arquivo: string; volume: number; volumeSobFala: number; inicioFonte?: number} | null;
+  falaIntervalos: [number, number][]; // segundos, para ducking da música
+};

@@ -1,0 +1,131 @@
+# editar-video · plugin do Claude Code
+
+**Do material bruto ao Reels pronto, com a cara da marca.** Um plugin do [Claude Code](https://code.claude.com) que conduz a edição de vídeo inteira em fases: prepara o ambiente sozinho, estuda a identidade visual do cliente (site, Instagram, logo), analisa e pesquisa referências, corta por fala ou por montagem, aplica motion e legendas nas cores e fontes da marca, coloca sons com licença registrada, renderiza, confere o próprio resultado e exporta.
+
+> [English version](README.en.md)
+
+## O que ele faz
+
+| Fase | O que acontece | Você aprova? |
+|---|---|---|
+| 0. Diagnóstico | Verifica e **instala sozinho** Node, ffmpeg, Python, Whisper, yt-dlp, projeto Remotion, CLI do HyperFrames | só plugins e chaves |
+| 1. Briefing | Olha o material, pergunta só o que falta (formato, duração, objetivo, CTA) | — |
+| 2. Identidade visual | Lê cores e fontes reais do site, analisa o Instagram, monta o `brand.json` e uma prancha | ✅ paleta e fontes |
+| 3. Referências | Baixa referências por link, mede ritmo, energia e batida, **pesquisa efeitos** e propõe versões na marca | ✅ receita |
+| 4. Corte | **Fala:** transcrição palavra a palavra, tira vícios, repetições e silêncios. **Montagem:** escolhe planos e corta na batida | ✅ plano de cortes |
+| 5. Motion e legendas | Legendas por palavra, títulos, chamadas, logo, zoom, b-roll; peças prontas do HyperFrames | (na prévia) |
+| 6. Áudio | Efeitos sonoros e música com licença e créditos; música abaixa sozinha na fala | (na prévia) |
+| 7. Render e conferência | Prévia, render final, checagem de cada corte, legendas, cores e volume (até 3 rodadas) | ✅ prévia |
+| 8. Exportação | MP4 a -14 LUFS, `.srt`, créditos | — |
+
+Nada é cortado ou renderizado sem a sua aprovação, e o material bruto nunca é alterado.
+
+## Requisitos
+
+- **Claude Code** (app desktop recomendado: o navegador embutido é usado para ler o site e o Instagram do cliente).
+- Windows 10+, macOS ou Linux. **Python 3.10+**, **Node 22+** e **ffmpeg** são instalados pelo próprio Claude se faltarem (winget, Homebrew ou apt).
+- Cerca de 1,5 GB livres (modelo Whisper e projeto Remotion).
+- Plugins recomendados (o Claude pergunta se você quer instalar como plugin ou se ele puxa automaticamente):
+  - [Remotion](https://www.remotion.dev/docs/agents/claude-code-plugin)
+  - [HyperFrames](https://github.com/heygen-com/hyperframes)
+
+## Instalação
+
+No Claude Code:
+
+```
+/plugin marketplace add clickdigitalmkt/editar-video
+/plugin install editar-video@click-video
+```
+
+Ou pelo terminal:
+
+```
+claude plugin marketplace add clickdigitalmkt/editar-video
+claude plugin install editar-video@click-video
+```
+
+Depois rode `/reload-plugins`, ou reinicie o Claude Code.
+
+## Primeiro uso
+
+1. Crie uma pasta de trabalho, por exemplo `Documentos/videos`, e abra o Claude Code nela.
+2. Coloque o material em `vid-1/bruto/`. Referências, se houver, vão em `vid-1/referencias/`.
+3. Peça: **`/editar-video:editar vid-1, cliente Padaria Sol, site padariasol.com.br, @padariasol`**, ou simplesmente "edita o vídeo da pasta vid-1".
+
+O Claude prepara o ambiente (na primeira vez leva alguns minutos e baixa cerca de 500 MB) e segue as fases.
+
+### Estrutura da pasta de trabalho
+
+```
+videos/
+  .env                 chaves opcionais (veja .env.example)
+  .editar-video/       ambiente gerado automaticamente (Python, modelos, projeto Remotion)
+  marcas/<cliente>/    brand.json, assets/ (logo, fontes), prancha.png, marca.md
+  vid-1/
+    bruto/             material original (nunca alterado)
+    referencias/       referências do vídeo
+    trabalho/          transcrições, análises, edl.json, edicao.json, renders
+    exportacao/        final.mp4, final.srt, creditos.md
+    projeto.md         memória do vídeo: decisões, aprovações, pendências
+```
+
+As marcas ficam salvas: no próximo vídeo do mesmo cliente, a identidade já está pronta.
+
+## Custos
+
+**Tudo funciona de graça por padrão.** O Whisper roda local, e o Remotion, o HyperFrames e o ffmpeg rodam na sua máquina.
+
+| Opcional | Para quê | Custo |
+|---|---|---|
+| ElevenLabs Scribe | Transcrição mais fiel a "ãh", "né" e risadas | Pago por hora de áudio. A cota grátis não permite uso comercial |
+| Freesound API | Mais efeitos sonoros | Chave grátis. O uso comercial da API tem termos próprios |
+| Gemini (gbro-collage-broll) | B-roll gerado em estilo colagem | Pago por uso |
+| Remotion | Composição e render | Grátis para pessoa física e empresas de até 3 pessoas. Acima disso, [licença de empresa](https://www.remotion.dev/docs/license) |
+
+As chaves vão no `.env` da pasta de trabalho (modelo em [.env.example](.env.example)). O Claude só pede uma chave quando o recurso é necessário e ensina como criá-la.
+
+## Licenças de terceiros: atenção
+
+- **Sons e músicas:** cada arquivo tem a própria licença. O plugin registra origem, autor e licença em `creditos.md`. Alguns sons do `@remotion/sfx` são memes sem licença livre; evite usá-los em vídeo de cliente.
+- **[onetake](https://github.com/feitangyuan/onetake):** licença **não comercial**. Usamos só o método de análise de energia, nenhum código. Para usar a ferramenta com clientes, é preciso a versão Pro.
+- **[lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar):** os estilos são **CC BY-NC (não comercial)**. O plugin avisa antes de usar.
+- **Fontes comerciais** do cliente só entram se você tiver o arquivo e a licença. Senão, o plugin propõe uma alternativa gratuita.
+
+## Como funciona por dentro
+
+- `skills/editar/SKILL.md`: o roteiro principal (fases e regras).
+- `skills/editar/fases/`: um guia por fase, carregado só quando a fase chega.
+- `skills/editar/scripts/`: scripts em Python, multiplataforma. Todos aceitam `--help`.
+  - `diagnostico`, `preparar`, `preparar_remotion`: ambiente.
+  - `inventario`, `transcrever`, `folha_quadros`, `ritmo`, `baixar_referencia`: análise.
+  - `prancha_marca`: marca.
+  - `cortar`: aplica o `edl.json`.
+  - `renderizar`: monta as props e renderiza no Remotion.
+  - `buscar_sons`: Freesound.
+  - `conferir`, `exportar`: conferência e exportação.
+- `skills/editar/modelos/`: `brand.json`, `projeto.md`, `receita.md`, o extrator de marca para o navegador e o projeto-modelo do Remotion (composição `Edicao`, legendas, elementos e pasta `efeitos/` para efeitos personalizados).
+
+## Créditos e inspirações
+
+Este plugin reúne ideias e métodos destes projetos (sem redistribuir o código deles):
+
+- [browser-use/video-use](https://github.com/browser-use/video-use): método de corte por transcrição, regras de corte, autoconferência.
+- [digitalsamba/agent-video-toolkit](https://github.com/digitalsamba/agent-video-toolkit): sistema de marca por cliente.
+- [Remotion](https://www.remotion.dev) e o [plugin para Claude Code](https://www.remotion.dev/docs/agents/claude-code-plugin): composição, legendas e sons.
+- [HyperFrames](https://github.com/heygen-com/hyperframes): registry de blocos e media-use.
+- [onetake](https://github.com/feitangyuan/onetake): ideia da análise de energia da referência.
+- [gbro-collage-broll](https://github.com/pyang5166/gbro-collage-broll) e [lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar): integrações opcionais.
+
+## Contribuindo
+
+Issues e pull requests são bem-vindos. Para testar localmente:
+
+```
+claude --plugin-dir ./editar-video
+claude plugin validate ./editar-video
+```
+
+## Licença
+
+[MIT](LICENSE) © Click
