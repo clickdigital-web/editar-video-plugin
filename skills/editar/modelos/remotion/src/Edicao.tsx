@@ -31,10 +31,12 @@ export const Edicao: React.FC<EdicaoProps> = (props) => {
   const falando = (f: number) => props.falaIntervalos.some(([a, b]) => f / fps >= a - 0.15 && f / fps <= b + 0.15);
   return (
     <AbsoluteFill style={{backgroundColor: props.marca.cores.fundo ?? '#000'}}>
-      <AbsoluteFill style={{transform: `scale(${escala})`}}>
-        <Video src={staticFile(props.video)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
-      </AbsoluteFill>
-      <Elementos elementos={props.elementos} marca={props.marca} />
+      <Sequence durationInFrames={Math.max(1, Math.round((props.duracaoVideo ?? props.duracaoSegundos) * fps))} layout="none">
+        <AbsoluteFill style={{transform: `scale(${escala})`}}>
+          <Video src={staticFile(props.video)} objectFit="cover" style={{width: '100%', height: '100%'}} />
+        </AbsoluteFill>
+      </Sequence>
+      <Elementos elementos={props.elementos} marca={props.marca} video={props.video} />
       {props.legendaAtiva ? <Legendas palavras={props.palavras} marca={props.marca} elementos={props.elementos} /> : null}
       {props.sons.map((s, i) => (
         <Sequence key={i} from={Math.round(s.inicio * fps)} layout="none">

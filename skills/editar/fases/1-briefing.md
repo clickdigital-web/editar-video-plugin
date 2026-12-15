@@ -12,6 +12,9 @@ vid-N/
 ```
 Se o usuário passou arquivos em outro lugar, copie (não mova) para `bruto/`.
 
+## Base do cliente (regra 9) — antes de qualquer pergunta
+Leia `padrao-geral.md` (pasta de trabalho) e, se o cliente já existe em `marcas/`, `marca.md`, `brand.json` e `padrao.md`. O que estiver lá **não se pergunta de novo** (formato, CTA, estilo de legenda, efeitos aprovados): confirme em uma linha que vai seguir o padrão e pergunte só o que é novo neste vídeo. Anote no `projeto.md` (seção Base do cliente) o que existe e o que falta criar.
+
 ## Primeiro olhe, depois pergunte
 1. `python "${CLAUDE_SKILL_DIR}/scripts/rodar.py" inventario vid-N/bruto` — duração, formato, áudio, silêncio.
 2. `folha_quadros` de cada arquivo (n=8) para ver o conteúdo.

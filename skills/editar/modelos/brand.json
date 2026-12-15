@@ -16,11 +16,13 @@
   "fontes": {
     "titulo": { "familia": "Montserrat", "peso": 800, "origem": "google" },
     "texto": { "familia": "Inter", "peso": 500, "origem": "google" },
-    "legenda": { "familia": "Montserrat", "peso": 900, "origem": "google" }
+    "legenda": { "familia": "Montserrat", "peso": 900, "origem": "google" },
+    "impacto": { "familia": "Anton", "peso": 400, "origem": "google" }
   },
   "legenda": {
     "cor": "#FFFFFF",
     "destaque": "#FFD400",
+    "destaque_fundo": null,
     "fundo": null,
     "contorno": "#000000",
     "caixa_alta": true,
@@ -31,5 +33,5 @@
   "logo": "assets/logo.png",
   "tom": "Ex.: direto, bem-humorado, técnico sem jargão",
   "estilo_visual": "Ex.: minimalista, alto contraste, fotos quentes, muito espaço negativo",
-  "notas": "Ex.: nunca usar vermelho; logo sempre no canto superior direito"
+  "notas": "Ex.: nunca usar vermelho; logo sempre no canto superior direito. Fontes com arquivo baixado: origem 'local' + arquivo (assets/fontes/...). destaque_fundo = tarja atrás da palavra-chave (texto na cor 'destaque'). impacto = fonte das palavras gigantes (opcional)."
 }

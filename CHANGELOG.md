@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0 — 2026-12-15
+Aprendizados do primeiro vídeo aprovado como padrão (Reel de hipnoterapeuta).
+- **Regra 9: padrão do cliente obrigatório.** Todo cliente ganha `marcas/<cliente>/marca.md` + `padrao.md`, e a pasta de trabalho ganha `padrao-geral.md` e um `CLAUDE.md` que aponta para eles. Lidos ao iniciar, criados depois da aprovação (fases 2 e 3) e finalizados obrigatoriamente na fase 8. Correção do usuário vira regra na hora. Modelos em `modelos/padrao.md`, `padrao-geral.md` e `CLAUDE-trabalho.md`.
+- Regras de composição nos guias: nada cobre o rosto (elementos abaixo do queixo, conferidos com zoom); tela dividida com a pessoa recortada (`remove-background`) na frente do painel; legenda some quando a pessoa está embaixo; destaque só com cores da marca.
+- Peças prontas do Remotion em `src/pecas/`: `PalavraGigante`, `TelaDividida` (cards/ondas, com recorte na frente), `Carimbo`, `CartelaFrase`, `Encerramento`, `Vinheta`. Efeitos em `src/efeitos/` com o mesmo nome têm prioridade.
+- Legenda do modelo sempre centralizada (palavra só ocupa espaço quando é dita), com tarja opcional (`destaque_fundo`) e palavras-chave por índice (`legendaDestaques`); `legendaRemover` tira palavras só da legenda.
+- `duracaoExtra` no `edicao.json`: tela final só com música, sem sobra de gravação.
+- Fontes: fonte variável registrada com a faixa de pesos; papel `impacto` opcional; prancha converte `.woff2` para TTF, aplica o peso e desenha a tarja.
+- Guias: conferir o fim das palavras pela energia do áudio antes de cortar; ancorar tempos nas palavras; emendar o recorte em vez de refazer; música pelo catálogo HeyGen (grátis com login) e SFX Pixabay do HyperFrames; repetir render que falha com 3221225477.
+
 ## 0.1.0 — 2026-12-15
 Primeira versão.
 - Skill `/editar-video:editar` com 9 fases (diagnóstico → exportação) e guias por fase.

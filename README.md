@@ -16,7 +16,7 @@
 | 5. Motion e legendas | Legendas por palavra, títulos, chamadas, logo, zoom, b-roll; peças prontas do HyperFrames | (na prévia) |
 | 6. Áudio | Efeitos sonoros e música com licença e créditos; música abaixa sozinha na fala | (na prévia) |
 | 7. Render e conferência | Prévia, render final, checagem de cada corte, legendas, cores e volume (até 3 rodadas) | ✅ prévia |
-| 8. Exportação | MP4 a -14 LUFS, `.srt`, créditos | — |
+| 8. Exportação | MP4 a -14 LUFS, `.srt`, créditos e **padrão do cliente atualizado** | — |
 
 Nada é cortado ou renderizado sem a sua aprovação, e o material bruto nunca é alterado.
 
@@ -60,8 +60,10 @@ O Claude prepara o ambiente (na primeira vez leva alguns minutos e baixa cerca d
 ```
 videos/
   .env                 chaves opcionais (veja .env.example)
+  CLAUDE.md            aponta qualquer sessão para os padrões abaixo
+  padrao-geral.md      regras de edição que valem para todos os clientes
   .editar-video/       ambiente gerado automaticamente (Python, modelos, projeto Remotion)
-  marcas/<cliente>/    brand.json, assets/ (logo, fontes), prancha.png, marca.md
+  marcas/<cliente>/    brand.json, assets/ (logo, fontes, áudios aprovados), prancha.png, marca.md, padrao.md
   vid-1/
     bruto/             material original (nunca alterado)
     referencias/       referências do vídeo
@@ -70,7 +72,7 @@ videos/
     projeto.md         memória do vídeo: decisões, aprovações, pendências
 ```
 
-As marcas ficam salvas: no próximo vídeo do mesmo cliente, a identidade já está pronta.
+As marcas e os padrões ficam salvos: no próximo vídeo do mesmo cliente, a identidade e o estilo aprovado já estão prontos. Criar e atualizar `marca.md`, `padrao.md` e `padrao-geral.md` é obrigatório em todo projeto (regra 9): se faltar, o /editar cria depois da aprovação e finaliza na exportação, e toda correção sua vira regra registrada.
 
 ## Custos
 

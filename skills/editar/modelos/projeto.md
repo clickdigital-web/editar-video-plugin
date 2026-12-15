@@ -2,6 +2,10 @@
 
 Status: fase X — <o que falta>
 
+## Base do cliente (regra 9)
+- padrao-geral.md: lido / criado agora
+- marcas/<cliente>/: brand.json ✓/✗ · marca.md ✓/✗ · padrao.md ✓/✗ (criar na fase …)
+
 ## Briefing
 - Cliente/marca:
 - Plataforma / formato: Reels 9:16 1080×1920 30fps
@@ -25,4 +29,5 @@ Status: fase X — <o que falta>
 - Instalado nesta sessão: …
 
 ## Pendências
+- Fase 8: finalizar marcas/<cliente>/padrao.md e padrao-geral.md
 - …

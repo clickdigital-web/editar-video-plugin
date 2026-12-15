@@ -3,7 +3,7 @@
 Uso: python preparar_remotion.py [--forcar-modelo]
 - <trabalho>/.editar-video/remotion: scaffold oficial em branco (create-video --blank) + pacotes
   @remotion/captions, @remotion/media, @remotion/google-fonts, @remotion/fonts, @remotion/sfx
-- copia modelos/remotion/src por cima (Root, Edicao, Legendas, Elementos, efeitos/)
+- copia modelos/remotion/src por cima (Root, Edicao, Legendas, Elementos, pecas/ prontas, efeitos/)
 - não sobrescreve efeitos personalizados já existentes em src/efeitos/ (só com --forcar-modelo)
 """
 from __future__ import annotations

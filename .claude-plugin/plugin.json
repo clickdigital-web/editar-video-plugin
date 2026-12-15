@@ -1,6 +1,6 @@
 {
   "name": "editar-video",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Fluxo completo de edição de vídeo no Claude Code: ambiente automático, identidade visual do cliente, referências, corte por fala ou montagem, motion e legendas na marca (Remotion + HyperFrames), sons com licença, render e conferência.",
   "author": { "name": "Click" },
   "license": "MIT",

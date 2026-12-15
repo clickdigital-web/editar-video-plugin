@@ -5,13 +5,14 @@ Todo corte vira `vid-N/trabalho/edl.json` (formato no topo de `scripts/cortar.py
 **Nunca rode o corte antes de o usuário aprovar o plano.**
 
 ## Modo fala (método video-use)
-1. `transcrever vid-N/bruto` (Whisper local; o prompt preserva "ãh", "né", "tipo"). Se o usuário escolheu Scribe e há `ELEVENLABS_API_KEY`: `--motor scribe` (confira o `model_id` atual na doc oficial da ElevenLabs e passe via env `SCRIBE_MODELO`).
+1. `transcrever vid-N/bruto` (saída padrão: `vid-N/trabalho/transcricao/` — é o caminho que o `cortar` procura; `--saida` recebe uma **pasta**, não um arquivo) (Whisper local; o prompt preserva "ãh", "né", "tipo"). Se o usuário escolheu Scribe e há `ELEVENLABS_API_KEY`: `--motor scribe` (confira o `model_id` atual na doc oficial da ElevenLabs e passe via env `SCRIBE_MODELO`).
 2. Leia `trabalho/transcricao/transcricao.md`: `[início-fim]` por frase, `~ pausa` (pontos de corte seguros), `*vícios*`.
 3. Pré-análise: vícios, repetições/retakes (a mesma frase dita 2×: fique com a melhor — geralmente a última), frases quebradas, pausas longas, trechos fora do objetivo.
 4. Proponha o plano em 4–8 frases (o que sai, o que fica, ordem, duração estimada vs. alvo). **Espere o OK.**
 5. Monte o `edl.json`:
    - cortes na fronteira da palavra, com margem de 30–200 ms;
    - prefira pausas ≥ 400 ms; evite cortar em pausas < 150 ms;
+   - **bordas de corte:** o Whisper às vezes marca o fim da palavra cedo e o corte come a última sílaba (ex.: "diferen-"). Em cada fim de segmento, meça a energia do áudio (`ffmpeg -ss <t-0.5> -t 1.5 -i bruto -af astats=metadata=1:reset=1,ametadata=print:key=lavfi.astats.Overall.RMS_level -f null -`) e corte só depois que o nível cair para o ruído de fundo;
    - tempos ±50–100 ms podem variar na transcrição: nos pontos duvidosos rode `folha_quadros <arquivo> --inicio X --fim Y --n 8 --palavras <.palavras.json> --onda` e ajuste.
 6. `cortar --preview` → confira com `folha_quadros` nos cortes (ou `conferir`), depois `cortar` final. O script já aplica fade de áudio de 30 ms em cada corte e gera `cortado.palavras.json` (legendas no novo tempo).
 
@@ -28,3 +29,9 @@ A fala é a espinha (trilha principal no `edl.json`). B-roll entra na fase 5 com
 Ofereça: (a) elemento gráfico de motion na marca (HyperFrames/Remotion, grátis) ou (b) b-roll em colagem com **gbro-collage-broll** (gera via API do Gemini, **pago**; feito para Codex — adapte: a imagem final pode vir do usuário ou de outra ferramenta). Se (b): consulte o README atual do projeto, ensine a criar a `GEMINI_API_KEY` (doc oficial do Google AI Studio) e teste.
 
 Registre no `projeto.md`: plano aprovado, duração final, arquivos usados.
+
+## Encerramento sem sobra de gravação
+Não deixe gravação parada no fim só para caber a tela final: corte logo depois da última palavra e use `"duracaoExtra": <segundos>` no `edicao.json` (fase 5). Assim o encerramento fica só com música e nenhum ruído da sala vaza.
+
+## Mudou o corte depois do recorte de fundo?
+O recorte (`remove-background`, fase 5) é feito sobre o `cortado.mp4` e precisa casar quadro a quadro. Se o corte mudar num trecho, refaça o recorte **só daquele trecho** e emende (ffmpeg concat do webm), em vez de reprocessar o vídeo inteiro.

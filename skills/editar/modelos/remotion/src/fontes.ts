@@ -14,7 +14,9 @@ export const carregarFontesDaMarca = (marca: Marca) => {
     const h = delayRender(`fonte ${chave}`);
     const fim = () => continueRender(h);
     if (f.origem === 'local' && f.arquivo) {
-      carregarLocal({family: f.familia, url: staticFile(f.arquivo), weight: String(f.peso ?? 400)}).then(fim, fim);
+      // fonte variável: registra a faixa toda, senão o navegador usa a instância padrão para qualquer peso
+      const variavel = /variable|\bvf\b|\[wght\]/i.test(f.arquivo);
+      carregarLocal({family: f.familia, url: staticFile(f.arquivo), weight: variavel ? '100 900' : String(f.peso ?? 400)}).then(fim, fim);
       continue;
     }
     const g = getAvailableFonts().find((x) => x.fontFamily.toLowerCase() === f.familia.toLowerCase());
@@ -35,8 +37,10 @@ export const carregarFontesDaMarca = (marca: Marca) => {
   }
 };
 
-export const familia = (marca: Marca, papel: 'titulo' | 'texto' | 'legenda') =>
+export type Papel = 'titulo' | 'texto' | 'legenda' | 'impacto';
+
+export const familia = (marca: Marca, papel: Papel) =>
   (marca.fontes?.[papel] ?? marca.fontes?.titulo ?? marca.fontes?.texto)?.familia ?? 'sans-serif';
 
-export const peso = (marca: Marca, papel: 'titulo' | 'texto' | 'legenda') =>
+export const peso = (marca: Marca, papel: Papel) =>
   (marca.fontes?.[papel] ?? marca.fontes?.titulo)?.peso ?? 700;

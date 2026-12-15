@@ -37,7 +37,12 @@ export const Legendas: React.FC<{palavras: Palavra[]; marca: Marca; elementos: E
   const entrada = leg.animacao === 'nenhuma' ? 1 : spring({frame: frame - inicioPag, fps, config: {damping: 14, stiffness: 220}, durationInFrames: 8});
   const top = leg.posicao === 'centro' ? height * 0.45 : leg.posicao === 'superior' ? height * 0.14 : height * 0.68;
   const tam = Math.round(height * 0.04);
-  const contorno = leg.contorno ? `${Math.max(3, tam * 0.09)}px ${leg.contorno}` : undefined;
+  const contorno = leg.contorno ? `${Math.max(3, tam * 0.12)}px ${leg.contorno}` : undefined;
+
+  const destaques = new Set(palavras.filter((p) => p.destaque).map((p) => p.inicioMs));
+  const tarja = leg.destaque_fundo ?? null;
+  const corTexto = leg.cor ?? marca.cores.texto ?? '#fff';
+  const corDestaque = leg.destaque ?? marca.cores.destaque ?? '#FFD400';
 
   return (
     <AbsoluteFill style={{justifyContent: 'flex-start', alignItems: 'center'}}>
@@ -47,7 +52,14 @@ export const Legendas: React.FC<{palavras: Palavra[]; marca: Marca; elementos: E
           top,
           left: '7%',
           right: '7%',
-          textAlign: 'center',
+          // flex centralizado + palavras que ainda não foram ditas não ocupam espaço:
+          // a linha fica sempre centralizada enquanto cresce
+          display: 'flex',
+          flexWrap: 'wrap',
+          justifyContent: 'center',
+          alignItems: 'center',
+          columnGap: tam * 0.28,
+          rowGap: tam * 0.1,
           fontFamily: familia(marca, 'legenda'),
           fontWeight: peso(marca, 'legenda'),
           fontSize: tam,
@@ -61,18 +73,30 @@ export const Legendas: React.FC<{palavras: Palavra[]; marca: Marca; elementos: E
         }}
       >
         {pagina.tokens.map((tk) => {
+          if (ms < tk.fromMs - 60) return null;
           const ativo = ms >= tk.fromMs && ms < tk.toMs;
+          const chave = destaques.has(tk.fromMs);
+          const f0 = Math.round((tk.fromMs / 1000) * fps) - 2;
+          const pop = spring({frame: frame - f0, fps, config: {damping: 11, stiffness: 260}, durationInFrames: 8});
+          const comTarja = chave && tarja;
+          // sem tarja: palavra-chave (ou, se não houver palavras-chave, a palavra falada) na cor de destaque
+          const cor = comTarja ? (leg.destaque ?? corTexto) : chave || (destaques.size === 0 && ativo) ? corDestaque : corTexto;
           return (
             <span
               key={tk.fromMs}
               style={{
-                color: ativo ? (leg.destaque ?? marca.cores.destaque ?? '#FFD400') : (leg.cor ?? marca.cores.texto ?? '#fff'),
-                WebkitTextStroke: contorno,
+                display: 'inline-block',
+                color: cor,
+                background: comTarja ? tarja : undefined,
+                padding: comTarja ? `${tam * 0.04}px ${tam * 0.22}px` : 0,
+                borderRadius: comTarja ? tam * 0.26 : 0,
+                WebkitTextStroke: comTarja ? undefined : contorno,
                 paintOrder: 'stroke fill',
-                whiteSpace: 'pre-wrap',
+                transform: `translateY(${interpolate(pop, [0, 1], [tam * 0.4, 0])}px) scale(${interpolate(pop, [0, 1], [0.6, 1])})`,
+                opacity: Math.min(1, pop * 1.5),
               }}
             >
-              {tk.text}
+              {tk.text.trim()}
             </span>
           );
         })}

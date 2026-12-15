@@ -24,7 +24,7 @@ Then open Claude Code in a working folder, put footage in `vid-1/bruto/`, and ru
 ## Phases
 0. Environment check and auto-install: Node, ffmpeg, Python, Whisper, yt-dlp, Remotion, HyperFrames.
 1. Brief.
-2. Brand identity → `marcas/<client>/brand.json` and a brand board (approval).
+2. Brand identity → `marcas/<client>/brand.json` and a brand board (approval). Every client also gets a mandatory `marca.md` + `padrao.md` (approved editing standard), and the workspace a `padrao-geral.md` and `CLAUDE.md`, finalized at export so later sessions reuse them.
 3. References: download, rhythm, energy and beat analysis, effect research (approval).
 4. Cut. Speech mode uses word-level transcription; montage mode uses shots and beats (approval).
 5. Motion and captions. Remotion composes the video; HyperFrames registry blocks are used when available.

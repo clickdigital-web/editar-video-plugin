@@ -1,0 +1,35 @@
+# Padrão de edição — <cliente>
+
+> Obrigatório (regra 9 do /editar). Rascunho no fim da fase 3, versão final na fase 8. Toda correção do usuário específica deste cliente entra aqui na hora.
+> Identidade visual (cores, fontes, logo, legenda): `brand.json` + `marca.md` desta pasta. Regras gerais: `../../padrao-geral.md`.
+
+Atualizado em: AAAA-MM-DD (vid-N)
+
+## Vídeo(s) de referência aprovados
+- `vid-N/exportacao/final.mp4` — receita `vid-N/receita.md`, gerador de tempos `vid-N/trabalho/gerar_edicao.py` — aprovado em AAAA-MM-DD ("esse é o padrão")
+
+## Gravação típica
+- Ex.: celular vertical 576×1024, sala clara, plano médio sentado. Implicações: upscale, recorte de fundo funciona bem.
+
+## Estrutura e ritmo
+- Gancho (0–3 s): …
+- Desenvolvimento: troca visual a cada N s (…)
+- Fechamento / CTA: texto exato do CTA, @, duração do encerramento
+
+## Efeitos aprovados (e onde estão)
+| efeito | quando usar | componente / fonte | props principais |
+|---|---|---|---|
+| Ex.: palavra gigante | palavra-chave do gancho | `PalavraGigante` | `topo: 0.505`, `tarja` |
+
+## Legenda
+- Estilo, palavras por página, o que sai da legenda (palavras já mostradas em destaque gráfico), quando esconder.
+
+## Áudio
+- Sons usados e onde; sons que o cliente **não** quer.
+- Música: clima, fonte, volume sob a fala.
+
+## Não fazer (correções do usuário)
+- AAAA-MM-DD — …
+
+## Tom e texto
+- Como o cliente fala; CTA padrão; hashtags/@.

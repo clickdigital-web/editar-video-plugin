@@ -12,17 +12,17 @@ Você conduz a edição inteira, em fases, sempre nesta ordem. Cada fase tem um 
 |---|---|---|---|
 | 0 Diagnóstico | `0-diagnostico.md` | ambiente pronto | só p/ plugins e chaves |
 | 1 Briefing | `1-briefing.md` | `vid-N/projeto.md` | — |
-| 2 Identidade visual | `2-marca.md` | `marcas/<cliente>/brand.json` + prancha | **paleta e fontes** |
-| 3 Referências | `3-referencias.md` | `vid-N/receita.md` | **receita e efeitos** |
+| 2 Identidade visual | `2-marca.md` | `marcas/<cliente>/brand.json` + prancha + `marca.md` | **paleta e fontes** |
+| 3 Referências | `3-referencias.md` | `vid-N/receita.md` + rascunho de `marcas/<cliente>/padrao.md` | **receita e efeitos** |
 | 4 Corte | `4-corte.md` | `trabalho/edl.json` → `cortado.mp4` | **plano de cortes** |
 | 5 Motion e legendas | `5-motion.md` | `trabalho/edicao.json` | — (vê na prévia) |
 | 6 Áudio | `6-audio.md` | sons/música + `creditos.md` | — (vê na prévia) |
 | 7 Render e conferência | `7-render.md` | `render.mp4` conferido | **prévia** |
-| 8 Exportação | `8-exportacao.md` | `exportacao/final.mp4` | — |
+| 8 Exportação | `8-exportacao.md` | `exportacao/final.mp4` + `padrao.md`/`padrao-geral.md` atualizados | — |
 
 ## Como rodar os scripts
 
-- Pasta de trabalho = diretório atual do usuário (onde ficam `marcas/` e `vid-N/`). O ambiente isolado fica em `.editar-video/` dentro dela.
+- Pasta de trabalho = diretório atual do usuário (onde ficam `marcas/` e `vid-N/`). Se a sessão foi aberta **dentro** de uma `vid-N/`, a pasta de trabalho é a pasta-mãe dela. O ambiente isolado fica em `.editar-video/` dentro da pasta de trabalho.
 - Scripts de ambiente (Python do sistema; use `python3` no macOS/Linux se `python` não existir):
   `python "${CLAUDE_SKILL_DIR}/scripts/diagnostico.py"` · `python "${CLAUDE_SKILL_DIR}/scripts/preparar.py"` · `python "${CLAUDE_SKILL_DIR}/scripts/preparar_remotion.py"`
 - Todos os outros passam pelo lançador, que usa o Python do ambiente isolado (e o cria se faltar):
@@ -40,11 +40,17 @@ Você conduz a edição inteira, em fases, sempre nesta ordem. Cada fase tem um 
 6. **Peças prontas antes de construir.** Para qualquer efeito nomeado, procure primeiro no registry do HyperFrames (skill `hyperframes-registry`); se não houver, construa no Remotion seguindo `remotion-best-practices`/`remotion-markup` e consulte `remotion-docs` antes de usar uma API.
 7. **Ver, não supor.** Você não assiste vídeo: use transcrição, `folha_quadros` e `ritmo`. Antes de afirmar algo sobre uma imagem, olhe a folha de quadros.
 8. **Custo zero por padrão.** Recursos pagos (ElevenLabs Scribe, Gemini, HeyGen) só se o usuário pedir, avisando o custo.
+9. **Padrão do cliente é obrigatório (regra do plugin).** Todo cliente tem, em `marcas/<cliente>/`, a **identidade** (`brand.json` + `marca.md` + `prancha.png`) e o **padrão de edição** (`padrao.md`, modelo em `${CLAUDE_SKILL_DIR}/modelos/padrao.md`). A pasta de trabalho tem o **padrão geral** (`padrao-geral.md`, regras que valem para todos os clientes) e um `CLAUDE.md` que aponta para eles, para que qualquer sessão — com ou sem este plugin — use essa base.
+   - **Ao iniciar:** leia o que existir (`padrao-geral.md`, `marcas/<cliente>/marca.md`, `padrao.md`) **antes** de propor qualquer coisa, e siga. Diga ao usuário em uma linha que encontrou o padrão e vai segui-lo.
+   - **Se faltar:** crie assim que a informação for aprovada — identidade no fim da fase 2, rascunho do `padrao.md` no fim da fase 3 (receita aprovada) — e **finalize obrigatoriamente na fase 8**. A entrega não está concluída sem esses arquivos atualizados.
+   - **Correção do usuário = regra nova.** Quando o usuário corrigir algo ("não cobre o rosto", "esse amarelo não é da marca"), registre na hora: se vale para qualquer vídeo, em `padrao-geral.md`; se é do cliente, em `padrao.md`. Nunca deixe uma correção só na conversa.
+   - Quando o usuário aprovar um vídeo como referência ("esse é o padrão"), registre em `padrao.md` (e em `padrao-geral.md` se ele disser que vale para todos) o caminho do vídeo, da receita e do gerador de tempos dele.
 
 ## Ao iniciar
 
 1. Rode o diagnóstico (fase 0) — rápido se já estiver tudo pronto.
 2. Descubra o vídeo: argumento do usuário, ou a pasta `vid-N/` mais recente com `bruto/` não vazio, ou crie `vid-N/` nova. Se existir `projeto.md`, retome.
-3. Siga as fases. Fale com o usuário em português simples, uma pergunta por vez, e mostre imagens (prancha, folhas de quadros, prévias) sempre que a decisão for visual.
+3. **Base do cliente (regra 9):** se não existir `padrao-geral.md` na pasta de trabalho, copie `${CLAUDE_SKILL_DIR}/modelos/padrao-geral.md`; se não existir `CLAUDE.md`, copie `${CLAUDE_SKILL_DIR}/modelos/CLAUDE-trabalho.md` como `CLAUDE.md` (se já existir, só garanta que ele aponta para `padrao-geral.md` e `marcas/`). Identificado o cliente, leia `marcas/<cliente>/` inteiro. Registre no `projeto.md` o que encontrou e o que falta criar.
+4. Siga as fases. Fale com o usuário em português simples, uma pergunta por vez, e mostre imagens (prancha, folhas de quadros, prévias) sempre que a decisão for visual.
 
 Pedidos parciais ("só legenda", "só refaz a marca do cliente X", "só corta os silêncios") pulam direto para a fase certa — mas a fase 0 roda sempre, e a marca (fase 2) é carregada se o vídeo tiver elementos visuais.

@@ -12,7 +12,10 @@ Lê:
                     {"tipo":"custom","componente":"GlitchTexto","inicio":..,"duracao":..,"props":{...}}],
       "sons": [{"arquivo":"trabalho/sons/whoosh.mp3","inicio":4.9,"volume":0.7},
                {"arquivo":"remotion-sfx:whoosh","inicio":2.0}],
-      "musica": {"arquivo":"trabalho/musica/x.mp3","volume":0.35,"volumeSobFala":0.08,"inicioFonte":0}}
+      "musica": {"arquivo":"trabalho/musica/x.mp3","volume":0.35,"volumeSobFala":0.08,"inicioFonte":0},
+      "duracaoExtra": 2.4,              # segundos depois do fim do vídeo (encerramento só com música, sem sobra de gravação)
+      "legendaDestaques": [1, 6, 17],   # índices (em cortado.palavras.json) das palavras-chave da legenda
+      "legendaRemover": [31]}           # índices de palavras que não aparecem na legenda (o áudio não muda)
   marcas/<cliente>/brand.json (+ assets/)
 Caminhos de arquivos são relativos a vid-N (ou à marca, para assets/). São copiados para public/ do projeto Remotion.
 Saída: vid-N/trabalho/render.mp4 (ou render_preview.mp4). --estudio abre o Remotion Studio para ajuste visual.
@@ -77,6 +80,9 @@ def main():
             f["arquivo"] = copiar(marca_dir / f["arquivo"], public, f"{prefixo}/marca")
     pal_arq = trab / "cortado.palavras.json"
     palavras = json.loads(pal_arq.read_text(encoding="utf-8-sig")) if pal_arq.exists() else []
+    destaques = set(plano.get("legendaDestaques", []))
+    remover = set(plano.get("legendaRemover", []))
+    extra = float(plano.get("duracaoExtra", 0) or 0)
 
     elementos = []
     for e in plano.get("elementos", []):
@@ -104,10 +110,12 @@ def main():
     props = {
         "video": copiar(video, public, prefixo),
         "largura": info["largura"], "altura": info["altura"], "fps": round(info["fps"]) or 30,
-        "duracaoSegundos": info["duracao"],
+        "duracaoSegundos": info["duracao"] + extra,
+        "duracaoVideo": info["duracao"],
         "marca": marca,
-        "palavras": [{"texto": w["palavra"], "inicioMs": round(w["inicio"] * 1000), "fimMs": round(w["fim"] * 1000)}
-                     for w in palavras if not w.get("evento")],
+        "palavras": [{"texto": w["palavra"], "inicioMs": round(w["inicio"] * 1000), "fimMs": round(w["fim"] * 1000),
+                      **({"destaque": True} if i in destaques else {})}
+                     for i, w in enumerate(palavras) if not w.get("evento") and i not in remover],
         "legendaAtiva": plano.get("legenda", True),
         "elementos": elementos, "sons": sons, "musica": musica,
         "falaIntervalos": fala(palavras),

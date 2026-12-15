@@ -2,10 +2,11 @@
 export type Marca = {
   nome?: string;
   cores: Record<string, string>;
-  fontes: Record<string, {familia: string; peso?: number; origem?: 'google' | 'local'; arquivo?: string}>;
+  fontes: Record<string, {familia: string; peso?: number; origem?: 'google' | 'local'; arquivo?: string}>; // papéis: titulo, texto, legenda, impacto (opcional)
   legenda?: {
     cor?: string;
     destaque?: string;
+    destaque_fundo?: string | null; // tarja atrás das palavras-chave (texto na cor 'destaque')
     fundo?: string | null;
     contorno?: string | null;
     caixa_alta?: boolean;
@@ -16,7 +17,7 @@ export type Marca = {
   logo?: string | null; // caminho dentro de public/
 };
 
-export type Palavra = {texto: string; inicioMs: number; fimMs: number};
+export type Palavra = {texto: string; inicioMs: number; fimMs: number; destaque?: boolean};
 
 export type Elemento = {
   tipo: 'titulo' | 'chamada' | 'logo' | 'insert' | 'imagem' | 'zoom' | 'custom';
@@ -40,7 +41,8 @@ export type EdicaoProps = {
   largura: number;
   altura: number;
   fps: number;
-  duracaoSegundos: number;
+  duracaoSegundos: number; // total da composição (vídeo + duracaoExtra)
+  duracaoVideo?: number; // duração do cortado.mp4; depois dela só fundo/elementos/música
   marca: Marca;
   palavras: Palavra[];
   legendaAtiva: boolean;

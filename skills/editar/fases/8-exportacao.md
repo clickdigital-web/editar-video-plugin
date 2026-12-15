@@ -5,4 +5,9 @@
 3. Capa (se pedida): `folha_quadros` para escolher o quadro, ou um still no Remotion com título na marca (`npx remotion still`).
 4. Outras plataformas (se pedidas): 1:1 ou 16:9 → novo `edl.json` com `formato` diferente e re-render (não esticar).
 5. Copie `creditos.md` para `exportacao/` se houver terceiros.
-6. Atualize `projeto.md` (status: entregue, arquivos, pendências) e informe ao usuário os caminhos completos dos entregáveis.
+6. **Padrão do cliente (obrigatório, regra 9) — a entrega não termina sem isto:**
+   - `marcas/<cliente>/padrao.md`: finalize com o que foi aprovado neste vídeo (estrutura, efeitos com props, posições, legenda, sons, música, CTA) e as correções do usuário em "Não fazer". Se o usuário disse que este vídeo é o padrão, registre-o em "Vídeos de referência aprovados" com os caminhos da receita e do gerador de tempos.
+   - `padrao-geral.md`: acrescente as correções que valem para qualquer vídeo.
+   - `marca.md`: confira se reflete a identidade aprovada (cores descartadas, CTA).
+   - `CLAUDE.md` da pasta de trabalho existe e aponta para esses arquivos (modelo `${CLAUDE_SKILL_DIR}/modelos/CLAUDE-trabalho.md`).
+7. Atualize `projeto.md` (status: entregue, arquivos, pendências) e informe ao usuário os caminhos completos dos entregáveis **e** dos arquivos de padrão criados/atualizados.

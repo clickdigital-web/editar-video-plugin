@@ -11,6 +11,28 @@ Formato completo no topo de `scripts/renderizar.py`. Tipos prontos no modelo:
 
 Use a `receita.md`: gancho forte nos 3 primeiros segundos (título ou zoom), ritmo de zooms/inserts conforme os picos de energia, CTA no final com logo.
 
+Extras do plano: `"duracaoExtra": s` (tela final depois do vídeo, só com música), `"legendaDestaques": [i…]` (palavras-chave da legenda, índices de `cortado.palavras.json`; com `destaque_fundo` na marca viram tarja), `"legendaRemover": [i…]` (some da legenda, o áudio não muda).
+
+## Regras de composição (padrão geral — valem sempre)
+- **Rosto livre:** palavra gigante, carimbo, card e título ficam **abaixo do queixo** (≈ `topo` 0.5 da altura para baixo em 9:16). Confira com o zoom do trecho aplicado: zoom amplia a partir do centro e empurra o rosto para cima/baixo.
+- **Tela dividida com a pessoa na frente:** recorte a pessoa uma vez com `npx hyperframes remove-background vid-N/trabalho/cortado.mp4 -o vid-N/trabalho/recorte.webm --quality best` (local e grátis, ≈ 5 min para 20 s; confira o comando atual na skill `media-use`) e passe esse webm em `arquivo` da `TelaDividida`/`CartelaFrase`. A cabeça fica inteira, por cima do painel. Ajuste `deslocamento` para a cabeça não sair do quadro.
+- Na tela dividida e na cartela a legenda sai (`ocultarLegenda: true`): o texto vai para o painel.
+- **Ancore os tempos nas palavras**, nunca em segundos fixos: gere o `edicao.json` com um script (`vid-N/trabalho/gerar_edicao.py`) que procura as palavras em `cortado.palavras.json` (`idx('palavra', n)` → início/fim). Um ajuste de corte depois não desalinha nada.
+
+## Peças prontas do modelo (Remotion)
+Já vêm no projeto (`src/pecas/`, atualizadas com o plugin) e usam só a marca. Use como `{"tipo":"custom","componente":"<Nome>","inicio":…, "fim":…, "props":{…}}`. Props completas no topo de cada arquivo.
+
+| peça | para quê | props principais |
+|---|---|---|
+| `PalavraGigante` | palavra-chave que bate na tela (fonte `impacto` da marca) | `texto`, `topo` (0.505), `tamanho`, `rotacao`, `tarja` |
+| `TelaDividida` | painel em cima + pessoa recortada embaixo, na frente | `modo` `cards` (`cards`, `titulo`, `tituloDepois`, `troca`) ou `ondas` (`linhas`, `monograma`/`usarLogo`), `deslocamento`; `arquivo` = recorte |
+| `Carimbo` | virada com flash e tremor | `texto` (`\n` quebra), `topo` (0.52) |
+| `CartelaFrase` | frase-tese em tela cheia, pessoa recortada na frente | `linhas` [{t, ini, estilo titulo/fino/impacto/tarja}], `topo`; `arquivo` = recorte |
+| `Encerramento` | logo/monograma desenhado + nome + CTA + @ | `nome`, `papel`, `cta`, `arroba`, `usarLogo` |
+| `Vinheta` | bordas escurecidas na cor de fundo | — (do início ao fim) |
+
+Ritmo que funcionou (vid-1 aprovado): gancho com zooms + `PalavraGigante` → `TelaDividida` cards → `Carimbo` → `TelaDividida` ondas → `CartelaFrase` → `Encerramento` em `duracaoExtra`. Troca visual a cada 2–3 s. Para mudar uma peça só para um cliente, copie-a para `src/efeitos/` com o mesmo nome (efeitos têm prioridade).
+
 ## Peças do HyperFrames (registry)
 Quando o efeito existe no registry (vinheta, transição de tela cheia, cartela, kinetic type, overlay social):
 1. Siga as skills `hyperframes` e `hyperframes-registry`; crie o projeto da peça em `vid-N/trabalho/hyperframes/<peca>/` e adicione o bloco (`npx hyperframes add <bloco>` — confira o comando atual na skill).
@@ -18,7 +40,7 @@ Quando o efeito existe no registry (vinheta, transição de tela cheia, cartela,
 3. Renderize em MP4 (com fundo transparente se a peça for overlay e o formato for suportado — confira na doc) e entre no `edicao.json` como `{"tipo":"insert","arquivo":"trabalho/hyperframes/<peca>.mp4", ...}`.
 
 ## Efeito custom no Remotion
-Crie `src/efeitos/NomeDoEfeito.tsx` recebendo `{elemento, marca, duracaoFrames}`; use **só** `marca.cores`/fontes; registre em `src/efeitos/index.ts`; use `{"tipo":"custom","componente":"NomeDoEfeito"}`. Efeitos ficam no projeto da pasta de trabalho e são reaproveitados nos próximos vídeos.
+Crie `src/efeitos/NomeDoEfeito.tsx` recebendo `{elemento, marca, duracaoFrames, video}`; use **só** `marca.cores`/fontes; registre em `src/efeitos/index.ts`; use `{"tipo":"custom","componente":"NomeDoEfeito"}`. Efeitos ficam no projeto da pasta de trabalho e são reaproveitados nos próximos vídeos. Fontes: `.woff2` funciona direto; fonte variável é registrada com a faixa de pesos toda. Se o efeito servir para outros clientes, registre-o no `padrao.md` do cliente (e proponha levá-lo ao plugin).
 
 ## Ver antes de seguir
 `python "${CLAUDE_SKILL_DIR}/scripts/rodar.py" renderizar vid-N --marca marcas/<cliente> --preview` (em segundo plano) e `folha_quadros` do `render_preview.mp4` nos momentos com elementos. Confira: legenda dentro da área segura (não sob a interface do Reels: evite os ~15% de baixo e a faixa direita), contraste, cores da marca, nada cortado. Para ajuste fino visual o usuário pode abrir o estúdio: `renderizar ... --estudio`.

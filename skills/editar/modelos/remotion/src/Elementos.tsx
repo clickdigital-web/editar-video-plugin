@@ -2,6 +2,7 @@ import {Video} from '@remotion/media';
 import React from 'react';
 import {AbsoluteFill, Img, interpolate, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {efeitos} from './efeitos';
+import {pecas} from './pecas';
 import {familia, peso} from './fontes';
 import type {Elemento, Marca} from './tipos';
 
@@ -67,7 +68,7 @@ const Insert: React.FC<{e: Elemento}> = ({e}) => {
   if (!e.arquivo) return null;
   return (
     <AbsoluteFill>
-      <Video src={staticFile(e.arquivo)} muted trimBefore={Math.round((e.inicioFonte ?? 0) * fps)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+      <Video src={staticFile(e.arquivo)} muted trimBefore={Math.round((e.inicioFonte ?? 0) * fps)} objectFit="cover" style={{width: '100%', height: '100%'}} />
     </AbsoluteFill>
   );
 };
@@ -85,7 +86,7 @@ const Imagem: React.FC<{e: Elemento; dur: number}> = ({e, dur}) => {
 };
 
 // Camada de elementos sobre o vídeo. "zoom" é aplicado no vídeo (ver Edicao.tsx).
-export const Elementos: React.FC<{elementos: Elemento[]; marca: Marca}> = ({elementos, marca}) => {
+export const Elementos: React.FC<{elementos: Elemento[]; marca: Marca; video?: string}> = ({elementos, marca, video}) => {
   const {fps} = useVideoConfig();
   return (
     <>
@@ -93,7 +94,8 @@ export const Elementos: React.FC<{elementos: Elemento[]; marca: Marca}> = ({elem
         .filter((e) => e.tipo !== 'zoom')
         .map((e, i) => {
           const dur = Math.max(1, Math.round(e.duracao * fps));
-          const Custom = e.tipo === 'custom' && e.componente ? efeitos[e.componente] : null;
+          // efeitos/ (personalizados) têm prioridade sobre as peças prontas do modelo
+          const Custom = e.tipo === 'custom' && e.componente ? (efeitos[e.componente] ?? pecas[e.componente] ?? null) : null;
           return (
             <Sequence key={i} from={Math.round(e.inicio * fps)} durationInFrames={dur} layout="none">
               {e.tipo === 'titulo' && <Titulo e={e} marca={marca} dur={dur} />}
@@ -101,7 +103,7 @@ export const Elementos: React.FC<{elementos: Elemento[]; marca: Marca}> = ({elem
               {e.tipo === 'logo' && <Logo e={e} marca={marca} dur={dur} />}
               {e.tipo === 'insert' && <Insert e={e} />}
               {e.tipo === 'imagem' && <Imagem e={e} dur={dur} />}
-              {Custom ? <Custom elemento={e} marca={marca} duracaoFrames={dur} {...(e.props ?? {})} /> : null}
+              {Custom ? <Custom elemento={e} marca={marca} duracaoFrames={dur} video={video} {...(e.props ?? {})} /> : null}
             </Sequence>
           );
         })}

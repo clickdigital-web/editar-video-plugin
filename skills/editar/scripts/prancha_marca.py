@@ -45,11 +45,32 @@ def baixar_google_font(pasta: Path, nome: str, peso: int) -> None:
         print(f"AVISO: não baixei {nome}: {e}")
 
 
-def carregar_fonte(pasta: Path, nome: str, tam: int):
+def converter_web_fonts(pasta: Path) -> None:
+    """Sites costumam servir .woff/.woff2: o Pillow só lê TTF/OTF. Gera um .ttf ao lado (fontTools + brotli)."""
+    for f in list(pasta.glob("**/*.woff2")) + list(pasta.glob("**/*.woff")):
+        ttf = f.with_suffix(".ttf")
+        if ttf.exists():
+            continue
+        try:
+            from fontTools.ttLib import TTFont
+            t = TTFont(str(f))
+            t.flavor = None
+            t.save(str(ttf))
+        except Exception as e:
+            print(f"AVISO: não converti {f.name} para TTF: {e}")
+
+
+def carregar_fonte(pasta: Path, nome: str, tam: int, peso: int | None = None):
     alvo = nome.lower().replace(" ", "")
     for f in list(pasta.glob("**/*.ttf")) + list(pasta.glob("**/*.otf")):
         if alvo in f.stem.lower().replace(" ", "").replace("-", ""):
-            return ImageFont.truetype(str(f), tam), True
+            fnt = ImageFont.truetype(str(f), tam)
+            if peso:
+                try:  # fonte variável: aplica o peso do brand.json
+                    fnt.set_variation_by_axes([peso])
+                except Exception:
+                    pass
+            return fnt, True
     return fonte_sistema(tam), False
 
 
@@ -64,6 +85,7 @@ def main():
     cores = b.get("cores", {})
     fontes = b.get("fontes", {})
     assets = bpath.parent / "assets"
+    converter_web_fonts(assets)
     for f in fontes.values():
         if isinstance(f, dict) and f.get("origem", "google") == "google" and f.get("familia"):
             baixar_google_font(assets, f["familia"], int(f.get("peso", 400)))
@@ -87,7 +109,7 @@ def main():
         if not f:
             continue
         nome = f["familia"] if isinstance(f, dict) else f
-        fnt, achou = carregar_fonte(assets, nome, 64 if papel == "titulo" else 40)
+        fnt, achou = carregar_fonte(assets, nome, 64 if papel == "titulo" else 40, f.get("peso") if isinstance(f, dict) else None)
         if not achou:
             avisos.append(f"fonte '{nome}' não encontrada em assets/fontes (desenhada com fonte do sistema)")
         d.text((40, y), f"{papel}: {nome}", font=rot, fill=hex_rgb(cores.get("texto", "#ffffff")))
@@ -95,12 +117,17 @@ def main():
         y += 120
     leg = b.get("legenda", {})
     f_leg = fontes.get("legenda") or fontes.get("titulo") or ""
-    fnt, _ = carregar_fonte(assets, f_leg.get("familia", "") if isinstance(f_leg, dict) else f_leg, 56)
+    fnt, _ = carregar_fonte(assets, f_leg.get("familia", "") if isinstance(f_leg, dict) else f_leg, 56,
+                            f_leg.get("peso") if isinstance(f_leg, dict) else None)
     caixa = [40, y + 20, 900, y + 120]
     if leg.get("fundo"):
         d.rounded_rectangle(caixa, 18, fill=hex_rgb(leg["fundo"]))
     d.text((70, y + 40), "ESSA É A", font=fnt, fill=hex_rgb(leg.get("cor", cores.get("texto", "#ffffff"))))
-    d.text((70 + d.textlength("ESSA É A ", font=fnt), y + 40), "LEGENDA", font=fnt, fill=hex_rgb(leg.get("destaque", cores.get("destaque", "#ffcc00"))))
+    x_dest = 70 + d.textlength("ESSA É A ", font=fnt)
+    if leg.get("destaque_fundo"):  # tarja atrás da palavra-chave
+        w_dest = d.textlength("LEGENDA", font=fnt)
+        d.rounded_rectangle([x_dest - 14, y + 34, x_dest + w_dest + 14, y + 110], 16, fill=hex_rgb(leg["destaque_fundo"]))
+    d.text((x_dest, y + 40), "LEGENDA", font=fnt, fill=hex_rgb(leg.get("destaque", cores.get("destaque", "#ffcc00"))))
     logo = next((p for p in assets.glob("logo*.png")), None)
     if logo:
         lg = Image.open(logo).convert("RGBA")
