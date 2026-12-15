@@ -1,7 +1,7 @@
 # Fase 7 — Render e autoconferência
 
-1. Prévia: `renderizar vid-N --marca marcas/<cliente> --preview` (segundo plano). Mostre ao usuário o caminho do `render_preview.mp4` + a folha geral e **peça OK** (ou ajustes).
-2. Final: `renderizar vid-N --marca marcas/<cliente>` → `trabalho/render.mp4`.
+1. Prévia: `renderizar vid-N --marca <cliente>/marca --preview` (segundo plano). Mostre ao usuário o caminho do `render_preview.mp4` + a folha geral e **peça OK** (ou ajustes).
+2. Final: `renderizar vid-N --marca <cliente>/marca` → `trabalho/render.mp4`.
 3. Conferência: `conferir vid-N/trabalho/render.mp4` → olhe `trabalho/conferencia/cortes.jpg` e `geral.jpg` e leia o relatório:
    - cada corte (linha da folha): pulo de imagem feio, olho fechado, boca no meio de palavra, gesto cortado;
    - legendas: dentro da área segura, legíveis, **centralizadas**, palavra destacada certa, sem cobrir rosto/produto;
@@ -20,4 +20,4 @@ Você não ouve áudio: confie nos números (loudness, picos) e nos tempos dos s
 - `Failed to load font ... 404`: a fonte está com `origem: google` mas o efeito usa `arquivo`. Marque `origem: local` no `brand.json`.
 
 ## Correções do usuário na prévia
-Cada correção é também uma regra: registre na hora em `padrao-geral.md` (vale para todos) ou `marcas/<cliente>/padrao.md` (só do cliente), com data — regra 9.
+Cada correção é também uma regra: registre na hora em `padrao-geral.md` (vale para todos) ou `<cliente>/marca/padrao.md` (só do cliente), com data — regra 9.

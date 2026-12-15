@@ -12,7 +12,7 @@ Todo corte vira `vid-N/trabalho/edl.json` (formato no topo de `scripts/cortar.py
 5. Monte o `edl.json`:
    - cortes na fronteira da palavra, com margem de 30–200 ms;
    - prefira pausas ≥ 400 ms; evite cortar em pausas < 150 ms;
-   - **bordas de corte:** o Whisper às vezes marca o fim da palavra cedo e o corte come a última sílaba (ex.: "diferen-"). Em cada fim de segmento, meça a energia do áudio (`ffmpeg -ss <t-0.5> -t 1.5 -i bruto -af astats=metadata=1:reset=1,ametadata=print:key=lavfi.astats.Overall.RMS_level -f null -`) e corte só depois que o nível cair para o ruído de fundo;
+   - **bordas de corte:** o Whisper às vezes marca o fim da palavra cedo e o corte come a última sílaba (a palavra sai sem a sílaba final). Em cada fim de segmento, meça a energia do áudio (`ffmpeg -ss <t-0.5> -t 1.5 -i bruto -af astats=metadata=1:reset=1,ametadata=print:key=lavfi.astats.Overall.RMS_level -f null -`) e corte só depois que o nível cair para o ruído de fundo;
    - tempos ±50–100 ms podem variar na transcrição: nos pontos duvidosos rode `folha_quadros <arquivo> --inicio X --fim Y --n 8 --palavras <.palavras.json> --onda` e ajuste.
 6. `cortar --preview` → confira com `folha_quadros` nos cortes (ou `conferir`), depois `cortar` final. O script já aplica fade de áudio de 30 ms em cada corte e gera `cortado.palavras.json` (legendas no novo tempo).
 

@@ -23,4 +23,4 @@ Loudness final (-14 LUFS, pico -1 dBTP) é feito na exportação.
 ## Tela final só com música
 O encerramento não leva **nenhum** áudio do vídeo original. Com `duracaoExtra` (fase 4/5) isso já sai certo. Se houver sobra de gravação sob a tela final, silencie o `cortado.mp4` a partir do fim da última palavra (`-af afade=t=out:st=<fim>:d=0.1`, vídeo em `-c:v copy`) e confira com `volumedetect` (≈ -91 dB).
 
-Pedidos de tirar um som específico ("tira o som do ABANDONAR") também valem como regra do cliente: registre em `padrao.md`.
+Pedidos de tirar um som específico ("tira o som dessa palavra") também valem como regra do cliente: registre em `padrao.md`.

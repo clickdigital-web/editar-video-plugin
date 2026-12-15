@@ -63,16 +63,27 @@ videos/
   CLAUDE.md            aponta qualquer sessão para os padrões abaixo
   padrao-geral.md      regras de edição que valem para todos os clientes
   .editar-video/       ambiente gerado automaticamente (Python, modelos, projeto Remotion)
-  marcas/<cliente>/    brand.json, assets/ (logo, fontes, áudios aprovados), prancha.png, marca.md, padrao.md
-  vid-1/
-    bruto/             material original (nunca alterado)
-    referencias/       referências do vídeo
-    trabalho/          transcrições, análises, edl.json, edicao.json, renders
-    exportacao/        final.mp4, final.srt, creditos.md
-    projeto.md         memória do vídeo: decisões, aprovações, pendências
+  <cliente>/            uma pasta por cliente (ex.: padaria-sol/)
+    marca/             KIT DA MARCA (compartilhável): brand.json, marca.md, padrao.md, prancha.png,
+                       assets/ (logo, fontes, áudios aprovados), efeitos/ (componentes só deste cliente)
+    vid-1/
+      bruto/           material original (nunca alterado)
+      referencias/     referências do vídeo
+      trabalho/        transcrições, análises, edl.json, edicao.json, renders
+      exportacao/      final.mp4, final.srt, creditos.md
+      projeto.md       memória do vídeo: decisões, aprovações, pendências
 ```
 
 As marcas e os padrões ficam salvos: no próximo vídeo do mesmo cliente, a identidade e o estilo aprovado já estão prontos. Criar e atualizar `marca.md`, `padrao.md` e `padrao-geral.md` é obrigatório em todo projeto (regra 9): se faltar, o /editar cria depois da aprovação e finaliza na exportação, e toda correção sua vira regra registrada.
+
+**Compartilhar a marca de um cliente** com outra pessoa que também usa o plugin:
+
+```
+python rodar.py kit_marca exportar padaria-sol/marca          # gera padaria-sol-marca-AAAA-MM-DD.zip
+python rodar.py kit_marca importar padaria-sol-marca-....zip  # do outro lado: cria padaria-sol/marca/
+```
+
+O kit também pode morar num repositório git (privado) ou numa pasta compartilhada: `importar` aceita zip, pasta ou URL git. Peça ao Claude "importa o kit da marca X" que ele roda isso.
 
 ## Custos
 

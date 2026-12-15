@@ -1,7 +1,7 @@
 """Prancha visual da marca para aprovação (fase 2): paleta, fontes e exemplo de legenda.
 
-Uso: python rodar.py prancha_marca <marcas/cliente/brand.json> [--saida png]
-Fontes: usa os arquivos em marcas/<cliente>/assets/fontes/ se existirem (nome do arquivo contendo o nome da fonte);
+Uso: python rodar.py prancha_marca <<cliente>/marca/brand.json> [--saida png]
+Fontes: usa os arquivos em <cliente>/marca/assets/fontes/ se existirem (nome do arquivo contendo o nome da fonte);
 senão desenha com fonte do sistema e avisa.
 """
 from __future__ import annotations

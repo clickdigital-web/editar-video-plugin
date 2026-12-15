@@ -4,7 +4,7 @@ Status: fase X — <o que falta>
 
 ## Base do cliente (regra 9)
 - padrao-geral.md: lido / criado agora
-- marcas/<cliente>/: brand.json ✓/✗ · marca.md ✓/✗ · padrao.md ✓/✗ (criar na fase …)
+- <cliente>/marca/: brand.json ✓/✗ · marca.md ✓/✗ · padrao.md ✓/✗ (criar na fase …)
 
 ## Briefing
 - Cliente/marca:
@@ -29,5 +29,5 @@ Status: fase X — <o que falta>
 - Instalado nesta sessão: …
 
 ## Pendências
-- Fase 8: finalizar marcas/<cliente>/padrao.md e padrao-geral.md
+- Fase 8: finalizar <cliente>/marca/padrao.md e padrao-geral.md
 - …

@@ -1,6 +1,6 @@
 # Padrão geral de edição
 
-> Regras que valem para **todos** os clientes desta pasta de trabalho. Criado pelo /editar a partir do modelo do plugin; toda correção do usuário que valha para qualquer vídeo entra aqui na hora (com data). O padrão de cada cliente fica em `marcas/<cliente>/padrao.md`.
+> Regras que valem para **todos** os clientes desta pasta de trabalho. Criado pelo /editar a partir do modelo do plugin; toda correção do usuário que valha para qualquer vídeo entra aqui na hora (com data). O padrão de cada cliente fica em `<cliente>/marca/padrao.md`.
 
 ## Composição
 - **Nada cobre o rosto de quem fala.** Palavras gigantes, carimbos, cards e títulos ficam **abaixo do queixo** (≈ 50% da altura para baixo em 9:16). Confira a posição **com o zoom aplicado** naquele trecho.
@@ -28,4 +28,4 @@
 - Antes de fechar o plano, confira **pela energia do áudio** o fim das palavras nas bordas dos cortes: o Whisper às vezes marca o fim cedo e o corte come a última sílaba.
 
 ## Histórico de correções
-- 2026-12-15 — (vid-1 Gilson Loubet) rosto livre; recorte na frente do painel; legenda centralizada; destaque só com cores da marca; tela final só com música.
+- AAAA-MM-DD — (vid de origem) correção registrada

@@ -1,6 +1,7 @@
 """Monta as props e renderiza a composição "Edicao" no Remotion (fases 5–7).
 
-Uso: python rodar.py renderizar <vid-N> --marca marcas/<cliente> [--preview] [--estudio]
+Uso: python rodar.py renderizar <cliente>/vid-N [--marca <cliente>/marca] [--preview] [--estudio]
+(--marca padrão: a pasta marca/ ao lado do vídeo. Efeitos do cliente em <marca>/efeitos/ são copiados para src/efeitos/ a cada render.)
 
 Lê:
   vid-N/trabalho/cortado.mp4 (+ cortado.palavras.json)     — saída do cortar.py
@@ -16,7 +17,7 @@ Lê:
       "duracaoExtra": 2.4,              # segundos depois do fim do vídeo (encerramento só com música, sem sobra de gravação)
       "legendaDestaques": [1, 6, 17],   # índices (em cortado.palavras.json) das palavras-chave da legenda
       "legendaRemover": [31]}           # índices de palavras que não aparecem na legenda (o áudio não muda)
-  marcas/<cliente>/brand.json (+ assets/)
+  <cliente>/marca/brand.json (+ assets/)
 Caminhos de arquivos são relativos a vid-N (ou à marca, para assets/). São copiados para public/ do projeto Remotion.
 Saída: vid-N/trabalho/render.mp4 (ou render_preview.mp4). --estudio abre o Remotion Studio para ajuste visual.
 """
@@ -53,21 +54,40 @@ def fala(palavras: list[dict], juntar=0.6) -> list[list[float]]:
     return [[round(a, 2), round(b, 2)] for a, b in out]
 
 
+def sincronizar_efeitos(proj: Path, marca_dir: Path) -> None:
+    """src/efeitos/ passa a ter só os efeitos do cliente deste render (de <marca>/efeitos/), ou o índice vazio do modelo."""
+    import shutil
+    efe = proj / "src" / "efeitos"
+    if efe.exists():
+        shutil.rmtree(efe)
+    do_cliente = marca_dir / "efeitos"
+    if (do_cliente / "index.ts").exists():
+        shutil.copytree(do_cliente, efe)
+        print(f"Efeitos do cliente: {', '.join(sorted(f.stem for f in do_cliente.glob('*.ts*') if f.stem != 'index'))}")
+    else:
+        efe.mkdir(parents=True)
+        shutil.copy2(Path(__file__).resolve().parent.parent / "modelos" / "remotion" / "src" / "efeitos" / "index.ts", efe / "index.ts")
+
+
 def main():
     garantir_utf8()
     ap = argparse.ArgumentParser()
     ap.add_argument("vid")
-    ap.add_argument("--marca", required=True)
+    ap.add_argument("--marca", help="pasta da marca (padrão: <cliente>/marca ao lado do vídeo)")
     ap.add_argument("--preview", action="store_true")
     ap.add_argument("--estudio", action="store_true")
     a = ap.parse_args()
-    vid, marca_dir = Path(a.vid).resolve(), Path(a.marca).resolve()
+    vid = Path(a.vid).resolve()
+    marca_dir = Path(a.marca).resolve() if a.marca else vid.parent / "marca"
+    if not (marca_dir / "brand.json").exists():
+        sys.exit(f"ERRO: não achei {marca_dir / 'brand.json'} (use --marca <cliente>/marca)")
     trab = vid / "trabalho"
     proj = pasta_ambiente() / "remotion"
-    # garante projeto instalado e modelo sincronizado (rápido quando já existe; não toca em src/efeitos)
+    # garante projeto instalado e modelo sincronizado (rápido quando já existe)
     subprocess.run([sys.executable, str(Path(__file__).parent / "preparar_remotion.py")], check=True)
+    sincronizar_efeitos(proj, marca_dir)
     public = proj / "public"
-    prefixo = vid.name
+    prefixo = f"{vid.parent.name}/{vid.name}"  # cliente/vid-N: clientes diferentes não colidem em public/
 
     video = trab / "cortado.mp4"
     info = info_midia(video)

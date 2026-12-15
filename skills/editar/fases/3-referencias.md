@@ -3,7 +3,7 @@
 Resultado: `vid-N/receita.md` (modelo em `${CLAUDE_SKILL_DIR}/modelos/receita.md`), aprovada pelo usuário.
 
 ## 3.0 Padrão do cliente primeiro
-Se `marcas/<cliente>/padrao.md` existe, a receita **parte dele** (estrutura, efeitos, posições, sons, CTA) e as referências novas só acrescentam. Se não existe, a receita aprovada nesta fase vira o rascunho dele (3.4).
+Se `<cliente>/marca/padrao.md` existe, a receita **parte dele** (estrutura, efeitos, posições, sons, CTA) e as referências novas só acrescentam. Se não existe, a receita aprovada nesta fase vira o rascunho dele (3.4).
 
 ## 3.1 Referências do usuário
 - Links: `python "${CLAUDE_SKILL_DIR}/scripts/rodar.py" baixar_referencia <url...> --destino vid-N/referencias` (Instagram/TikTok com login: `--cookies-do-navegador chrome|edge|firefox`).
@@ -28,4 +28,4 @@ Opcionais (avise licença/custo antes):
 - Filme de lançamento a partir de telas do produto → **onetake** (licença **não comercial**; uso com cliente exige a versão Pro paga). Por padrão, use só o método de análise de energia acima.
 
 ## 3.4 Rascunho do padrão do cliente (regra 9)
-Receita aprovada e o cliente ainda não tem `marcas/<cliente>/padrao.md`? Crie agora a partir de `${CLAUDE_SKILL_DIR}/modelos/padrao.md` com a estrutura, os efeitos, a legenda e o áudio aprovados. Ele é finalizado na fase 8.
+Receita aprovada e o cliente ainda não tem `<cliente>/marca/padrao.md`? Crie agora a partir de `${CLAUDE_SKILL_DIR}/modelos/padrao.md` com a estrutura, os efeitos, a legenda e o áudio aprovados. Ele é finalizado na fase 8.

@@ -21,8 +21,16 @@ def sistema() -> str:
 
 
 def pasta_trabalho() -> Path:
-    """Pasta de trabalho do usuário: a variável EDITAR_VIDEO_TRABALHO ou o diretório atual."""
-    return Path(os.environ.get("EDITAR_VIDEO_TRABALHO") or os.getcwd()).resolve()
+    """Pasta de trabalho do usuário: a variável EDITAR_VIDEO_TRABALHO; senão a primeira pasta, subindo a partir
+    do diretório atual, que já tem o ambiente (.editar-video/) — assim a sessão pode estar aberta na pasta do
+    cliente ou do vídeo —; senão o diretório atual."""
+    if os.environ.get("EDITAR_VIDEO_TRABALHO"):
+        return Path(os.environ["EDITAR_VIDEO_TRABALHO"]).resolve()
+    atual = Path(os.getcwd()).resolve()
+    for p in (atual, *atual.parents):
+        if (p / PASTA_AMBIENTE).is_dir():
+            return p
+    return atual
 
 
 def pasta_ambiente() -> Path:
