@@ -1,20 +1,16 @@
 # Changelog
 
-## 0.2.0 — 2026-12-15
-Aprendizados do primeiro vídeo aprovado como padrão.
-- **Organização por cliente:** `<cliente>/marca/` (kit da marca) + `<cliente>/vid-N/`; `padrao-geral.md`, `CLAUDE.md` e `.editar-video/` na raiz. Os scripts acham o ambiente subindo de pasta. `marcas/<cliente>/` antigo: mover para `<cliente>/marca/`.
-- **Kit da marca compartilhável:** `kit_marca exportar | importar | conferir` (zip, pasta ou URL git). Efeitos personalizados vivem no kit (`marca/efeitos/`) e o render usa só os do cliente do vídeo.
-- **Regra 9: padrão do cliente obrigatório.** Todo cliente ganha `marcas/<cliente>/marca.md` + `padrao.md`, e a pasta de trabalho ganha `padrao-geral.md` e um `CLAUDE.md` que aponta para eles. Lidos ao iniciar, criados depois da aprovação (fases 2 e 3) e finalizados obrigatoriamente na fase 8. Correção do usuário vira regra na hora. Modelos em `modelos/padrao.md`, `padrao-geral.md` e `CLAUDE-trabalho.md`.
-- Regras de composição nos guias: nada cobre o rosto (elementos abaixo do queixo, conferidos com zoom); tela dividida com a pessoa recortada (`remove-background`) na frente do painel; legenda some quando a pessoa está embaixo; destaque só com cores da marca.
-- Peças prontas do Remotion em `src/pecas/`: `PalavraGigante`, `TelaDividida` (cards/ondas, com recorte na frente), `Carimbo`, `CartelaFrase`, `Encerramento`, `Vinheta`. Efeitos em `src/efeitos/` com o mesmo nome têm prioridade.
-- Legenda do modelo sempre centralizada (palavra só ocupa espaço quando é dita), com tarja opcional (`destaque_fundo`) e palavras-chave por índice (`legendaDestaques`); `legendaRemover` tira palavras só da legenda.
-- `duracaoExtra` no `edicao.json`: tela final só com música, sem sobra de gravação.
-- Fontes: fonte variável registrada com a faixa de pesos; papel `impacto` opcional; prancha converte `.woff2` para TTF, aplica o peso e desenha a tarja.
-- Guias: conferir o fim das palavras pela energia do áudio antes de cortar; ancorar tempos nas palavras; emendar o recorte em vez de refazer; música pelo catálogo HeyGen (grátis com login) e SFX Pixabay do HyperFrames; repetir render que falha com 3221225477.
+## 1.0.0 — 2026-12-15
+Primeira versão estável. Substitui todas as versões anteriores.
 
-## 0.1.0 — 2026-12-15
-Primeira versão.
-- Skill `/editar-video:editar` com 9 fases (diagnóstico → exportação) e guias por fase.
+**Skills**
+- `/editar-video:editar` — vídeo completo, em 9 fases (diagnóstico → exportação), com um guia por fase.
+- `/editar-video:marca` — criar, atualizar, conferir, importar ou exportar o kit de marca de um cliente, sem editar vídeo.
+- `/editar-video:legendar` — só legendas na marca (vídeo + `.srt`), sem refazer corte, motion ou áudio.
+- `/editar-video:cortar` — só corte por fala ou montagem, com plano aprovado antes de cortar.
+- Regras, organização e scripts num núcleo comum (`skills/editar/regras.md`) lido por todas as skills: uma correção vale para todas.
+
+**Fluxo e ferramentas**
 - Diagnóstico e instalação automática do ambiente (Windows, macOS, Linux).
 - Identidade visual: extração de cores/fontes do site, prancha para aprovação, `brand.json` por cliente.
 - Referências: download por link, análise de ritmo/energia/batida, folhas de quadros.
@@ -22,3 +18,14 @@ Primeira versão.
 - Modelo Remotion: legendas por palavra na marca, títulos, chamadas, logo, zoom, inserts, sons e música com ducking.
 - Sons: @remotion/sfx, Freesound com créditos automáticos.
 - Render, autoconferência (cortes, loudness, formato) e exportação a -14 LUFS.
+
+**Padrão de qualidade**
+- **Organização por cliente:** `<cliente>/marca/` (kit da marca) + `<cliente>/vid-N/`; `padrao-geral.md`, `CLAUDE.md` e `.editar-video/` na raiz. Os scripts acham o ambiente subindo de pasta. `marcas/<cliente>/` antigo: mover para `<cliente>/marca/`.
+- **Kit da marca compartilhável:** `kit_marca exportar | importar | conferir` (zip, pasta ou URL git). Efeitos personalizados vivem no kit (`marca/efeitos/`) e o render usa só os do cliente do vídeo.
+- **Regra 9: padrão do cliente obrigatório.** Todo cliente ganha `<cliente>/marca/marca.md` + `padrao.md`, e a pasta de trabalho ganha `padrao-geral.md` e um `CLAUDE.md` que aponta para eles. Lidos ao iniciar, criados depois da aprovação (fases 2 e 3) e finalizados obrigatoriamente na fase 8. Correção do usuário vira regra na hora. Modelos em `modelos/padrao.md`, `padrao-geral.md` e `CLAUDE-trabalho.md`.
+- Regras de composição nos guias: nada cobre o rosto (elementos abaixo do queixo, conferidos com zoom); tela dividida com a pessoa recortada (`remove-background`) na frente do painel; legenda some quando a pessoa está embaixo; destaque só com cores da marca.
+- Peças prontas do Remotion em `src/pecas/`: `PalavraGigante`, `TelaDividida` (cards/ondas, com recorte na frente), `Carimbo`, `CartelaFrase`, `Encerramento`, `Vinheta`. Efeitos em `src/efeitos/` com o mesmo nome têm prioridade.
+- Legenda do modelo sempre centralizada (palavra só ocupa espaço quando é dita), com tarja opcional (`destaque_fundo`) e palavras-chave por índice (`legendaDestaques`); `legendaRemover` tira palavras só da legenda.
+- `duracaoExtra` no `edicao.json`: tela final só com música, sem sobra de gravação.
+- Fontes: fonte variável registrada com a faixa de pesos; papel `impacto` opcional; prancha converte `.woff2` para TTF, aplica o peso e desenha a tarja.
+- Guias: conferir o fim das palavras pela energia do áudio antes de cortar; ancorar tempos nas palavras; emendar o recorte em vez de refazer; música pelo catálogo HeyGen (grátis com login) e SFX Pixabay do HyperFrames; repetir render que falha com 3221225477.

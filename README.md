@@ -1,10 +1,23 @@
-# editar-video · plugin do Claude Code
+# editar-video-plugin
+
+Plugin do Claude Code para edição de vídeo, com as skills `editar`, `marca`, `legendar` e `cortar`. Versão 1.0.0.
 
 **Do material bruto ao Reels pronto, com a cara da marca.** Um plugin do [Claude Code](https://code.claude.com) que conduz a edição de vídeo inteira em fases: prepara o ambiente sozinho, estuda a identidade visual do cliente (site, Instagram, logo), analisa e pesquisa referências, corta por fala ou por montagem, aplica motion e legendas nas cores e fontes da marca, coloca sons com licença registrada, renderiza, confere o próprio resultado e exporta.
 
 > [English version](README.en.md)
 
-## O que ele faz
+## Skills
+
+| Comando | Para quê |
+|---|---|
+| `/editar-video:editar` | Vídeo completo, do bruto à exportação, nas 9 fases abaixo |
+| `/editar-video:marca` | Criar, atualizar, conferir, importar ou exportar o kit de marca de um cliente, sem editar vídeo |
+| `/editar-video:legendar` | Só legendas na marca (vídeo + `.srt`), sem mexer no corte |
+| `/editar-video:cortar` | Só corte: silêncios, vícios, erros e retakes, ou montagem de takes |
+
+Não precisa decorar: pedindo em palavras ("legenda esse vídeo", "importa o kit da marca que me mandaram"), o Claude escolhe a skill certa. Todas leem as mesmas regras (`skills/editar/regras.md`), então uma correção vale para todas.
+
+## O fluxo completo (`/editar`)
 
 | Fase | O que acontece | Você aprova? |
 |---|---|---|
@@ -34,14 +47,14 @@ Nada é cortado ou renderizado sem a sua aprovação, e o material bruto nunca �
 No Claude Code:
 
 ```
-/plugin marketplace add clickdigitalmkt/editar-video
+/plugin marketplace add clickdigitalmkt/editar-video-plugin
 /plugin install editar-video@click-video
 ```
 
 Ou pelo terminal:
 
 ```
-claude plugin marketplace add clickdigitalmkt/editar-video
+claude plugin marketplace add clickdigitalmkt/editar-video-plugin
 claude plugin install editar-video@click-video
 ```
 
@@ -107,12 +120,14 @@ As chaves vão no `.env` da pasta de trabalho (modelo em [.env.example](.env.exa
 
 ## Como funciona por dentro
 
-- `skills/editar/SKILL.md`: o roteiro principal (fases e regras).
+- `skills/editar/SKILL.md`: o fluxo completo (fases).
+- `skills/editar/regras.md`: núcleo comum — organização por cliente, scripts e as 9 regras, lido por todas as skills.
+- `skills/marca/`, `skills/legendar/`, `skills/cortar/`: entradas curtas para pedidos parciais; usam os guias e scripts de `skills/editar/`.
 - `skills/editar/fases/`: um guia por fase, carregado só quando a fase chega.
 - `skills/editar/scripts/`: scripts em Python, multiplataforma. Todos aceitam `--help`.
   - `diagnostico`, `preparar`, `preparar_remotion`: ambiente.
   - `inventario`, `transcrever`, `folha_quadros`, `ritmo`, `baixar_referencia`: análise.
-  - `prancha_marca`: marca.
+  - `prancha_marca`, `kit_marca`: marca e kit compartilhável.
   - `cortar`: aplica o `edl.json`.
   - `renderizar`: monta as props e renderiza no Remotion.
   - `buscar_sons`: Freesound.
@@ -135,8 +150,8 @@ Este plugin reúne ideias e métodos destes projetos (sem redistribuir o código
 Issues e pull requests são bem-vindos. Para testar localmente:
 
 ```
-claude --plugin-dir ./editar-video
-claude plugin validate ./editar-video
+claude --plugin-dir ./editar-video-plugin
+claude plugin validate ./editar-video-plugin
 ```
 
 ## Licença

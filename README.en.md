@@ -1,4 +1,6 @@
-# editar-video · Claude Code plugin
+# editar-video-plugin
+
+Claude Code plugin for video editing, with the `editar`, `marca`, `legendar` and `cortar` skills. Version 1.0.0.
 
 **From raw footage to a finished, on-brand Reel.** A [Claude Code](https://code.claude.com) plugin that runs the whole editing workflow in phases:
 
@@ -15,13 +17,21 @@ The plugin speaks Brazilian Portuguese by default. Phase guides and script help 
 ## Install
 
 ```
-/plugin marketplace add clickdigitalmkt/editar-video
+/plugin marketplace add clickdigitalmkt/editar-video-plugin
 /plugin install editar-video@click-video
 ```
 
 Then open Claude Code in a working folder, put footage in `vid-1/bruto/`, and run `/editar-video:editar vid-1`.
 
-## Phases
+## Skills
+- `/editar-video:editar`: the full workflow below.
+- `/editar-video:marca`: create, update, check, import or export a client's brand kit (shareable zip, folder or git URL).
+- `/editar-video:legendar`: on-brand captions only (video + `.srt`).
+- `/editar-video:cortar`: cutting only (silences, filler, retakes, or a montage of takes).
+
+All skills share one rule set (`skills/editar/regras.md`).
+
+## Full workflow phases
 0. Environment check and auto-install: Node, ffmpeg, Python, Whisper, yt-dlp, Remotion, HyperFrames.
 1. Brief.
 2. Brand identity → `<client>/marca/brand.json` and a brand board (approval). Every client also gets a mandatory `marca.md` + `padrao.md` (approved editing standard), and the workspace a `padrao-geral.md` and `CLAUDE.md`, finalized at export so later sessions reuse them.
