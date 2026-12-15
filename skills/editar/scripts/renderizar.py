@@ -1,6 +1,6 @@
 """Monta as props e renderiza a composição "Edicao" no Remotion (fases 5–7).
 
-Uso: python rodar.py renderizar <cliente>/vid-N [--marca <cliente>/marca] [--preview] [--estudio]
+Uso: python rodar.py renderizar <cliente>/vid-N [--marca <cliente>/marca] [--preview] [--completo] [--bloco 2] [--estudio]
 (--marca padrão: a pasta marca/ ao lado do vídeo. Efeitos do cliente em <marca>/efeitos/ são copiados para src/efeitos/ a cada render.)
 
 Lê:
@@ -20,6 +20,11 @@ Lê:
   <cliente>/marca/brand.json (+ assets/)
 Caminhos de arquivos são relativos a vid-N (ou à marca, para assets/). São copiados para public/ do projeto Remotion.
 Saída: vid-N/trabalho/render.mp4 (ou render_preview.mp4). --estudio abre o Remotion Studio para ajuste visual.
+
+Render em blocos com cache (blocos.py): o vídeo é renderizado em blocos de --bloco segundos guardados em
+trabalho/blocos/ (ou blocos_preview/). Num ajuste, só os blocos afetados são renderizados de novo; o resto é
+reaproveitado e tudo é juntado sem recodificar. O áudio sai inteiro, à parte, e só é refeito quando muda.
+--completo ignora o cache e renderiza todos os blocos.
 """
 from __future__ import annotations
 
@@ -32,6 +37,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from comum import garantir_utf8, info_midia, ler_json, pasta_ambiente, salvar_json, sistema  # noqa: E402
+import blocos  # noqa: E402
 
 SFX_CDN = "https://remotion.media/{}.wav"  # nomes em kebab-case: https://www.remotion.dev/docs/sfx/ (ex.: whoosh, page-turn)
 
@@ -76,6 +82,8 @@ def main():
     ap.add_argument("--marca", help="pasta da marca (padrão: <cliente>/marca ao lado do vídeo)")
     ap.add_argument("--preview", action="store_true")
     ap.add_argument("--estudio", action="store_true")
+    ap.add_argument("--completo", action="store_true", help="ignora o cache de blocos e renderiza tudo")
+    ap.add_argument("--bloco", type=float, default=2.0, help="tamanho do bloco em segundos (padrão 2)")
     a = ap.parse_args()
     vid = Path(a.vid).resolve()
     marca_dir = Path(a.marca).resolve() if a.marca else vid.parent / "marca"
@@ -147,15 +155,7 @@ def main():
         subprocess.run([npx, "remotion", "studio", f"--props={props_arq}"], cwd=proj)
         return
     saida = trab / ("render_preview.mp4" if a.preview else "render.mp4")
-    args = [npx, "remotion", "render", "src/index.ts", "Edicao", str(saida), f"--props={props_arq}", "--codec=h264",
-            "--audio-codec=aac"]
-    if a.preview:
-        args += ["--scale=0.5", "--crf=28"]
-    else:
-        args += ["--crf=16"]
-    print("   $", " ".join(args), flush=True)
-    subprocess.run(args, cwd=proj, check=True)
-    print(f"OK: {saida}")
+    blocos.renderizar(props_arq, props, proj, public, prefixo, video, saida, a.preview, a.completo, a.bloco)
 
 
 if __name__ == "__main__":

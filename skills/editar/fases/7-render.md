@@ -11,6 +11,13 @@
    - loudness e pico (a exportação normaliza; pico > -1 dBTP antes disso indica som estourado);
    - formato (1080×1920, fps, duração ≈ alvo).
 4. Corrija e re-renderize. **Máximo 3 rodadas**; o que sobrar, liste para o usuário em vez de insistir.
+
+## Ajustes sem renderizar tudo de novo
+O `renderizar` trabalha em blocos de 2 s com cache (`trabalho/blocos/` e `blocos_preview/`). Ajustou uma legenda, um texto ou uma animação? Rode o mesmo comando: só os blocos afetados são renderizados de novo, o resto é reaproveitado e tudo é juntado sem recodificar (no teste, 25 s em vez de 2 min 40 s). O áudio é renderizado inteiro, à parte (~8 s para 20 s de vídeo), quando muda um elemento, som ou a música.
+- Refazem **tudo**: marca (cores, fontes, estilo da legenda), código das peças ou efeitos do cliente, formato, e peças que duram o vídeo inteiro (ex.: `Vinheta`, legenda própria do cliente).
+- Mudança de corte refaz os blocos a partir do trecho que mudou.
+- `--completo` ignora o cache (use se desconfiar de algum bloco); `--bloco <s>` muda o tamanho do bloco.
+- A legenda de um bloco depende do grupo de palavras em que ele cai (até a pausa anterior e a seguinte), então um ajuste de legenda refaz os blocos daquela frase.
 5. Registre no `projeto.md` o que foi conferido e corrigido.
 
 Você não ouve áudio: confie nos números (loudness, picos) e nos tempos dos sons no `edicao.json`, e diga isso ao usuário quando a dúvida for de áudio.

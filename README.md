@@ -130,7 +130,7 @@ As chaves vão no `.env` da pasta de trabalho (modelo em [.env.example](.env.exa
   - `prancha_marca`, `kit_marca`: marca e kit compartilhável.
   - `cortar`: aplica o `edl.json`.
   - `recortar_trechos`: recorte de fundo só nos trechos que usam a pessoa recortada.
-  - `renderizar`: monta as props e renderiza no Remotion.
+  - `renderizar`: monta as props e renderiza no Remotion em blocos com cache (`blocos.py`): num ajuste, só os trechos afetados são renderizados de novo.
   - `buscar_sons`: Freesound.
   - `conferir`, `exportar`: conferência e exportação.
 - `skills/editar/modelos/`: `brand.json`, `projeto.md`, `receita.md`, o extrator de marca para o navegador e o projeto-modelo do Remotion (composição `Edicao`, legendas, elementos e pasta `efeitos/` para efeitos personalizados).

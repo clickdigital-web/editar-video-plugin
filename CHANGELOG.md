@@ -30,6 +30,7 @@ Primeira versão estável. Substitui todas as versões anteriores.
 - Recortes nomeados pelo hash dos quadros do trecho: depois de mudar o corte, só os trechos alterados são recortados de novo.
 - `TelaDividida` com `layout: "bloco"`: o vídeo se condensa num bloco arredondado embaixo (enquadramento centro-topo) e o painel ocupa a largura toda no topo, sem recorte de fundo. Indicado para vídeos e trechos longos; `recortar_trechos` pula essas peças.
 - Peças: `trimRecorte(elemento, fps)` em `pecas/base.ts` (sem `recorteInicio`, aceita também um recorte do vídeo inteiro).
+- **Render em blocos com cache.** O `renderizar` divide o vídeo em blocos de 2 s com uma impressão digital cada (quadros do vídeo, elementos, grupo de legenda, marca e código) e só renderiza de novo os blocos que mudaram; o áudio sai à parte, em WAV, e só é refeito quando muda. ffmpeg junta tudo sem recodificar o vídeo. Ajuste de um elemento num vídeo de 20 s: 25 s em vez de 2 min 40 s. `--completo` ignora o cache; `--bloco` muda o tamanho.
 - `duracaoExtra` no `edicao.json`: tela final só com música, sem sobra de gravação.
 - Fontes: fonte variável registrada com a faixa de pesos; papel `impacto` opcional; prancha converte `.woff2` para TTF, aplica o peso e desenha a tarja.
 - Guias: conferir o fim das palavras pela energia do áudio antes de cortar; ancorar tempos nas palavras; música pelo catálogo HeyGen (grátis com login) e SFX Pixabay do HyperFrames; repetir render que falha com 3221225477.

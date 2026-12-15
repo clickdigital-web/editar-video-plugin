@@ -3,7 +3,7 @@
 Uso: python preparar_remotion.py [--forcar-modelo]
 - <trabalho>/.editar-video/remotion: scaffold oficial em branco (create-video --blank) + pacotes
   @remotion/captions, @remotion/media, @remotion/google-fonts, @remotion/fonts, @remotion/sfx
-- copia modelos/remotion/src por cima (Root, Edicao, Legendas, Elementos, pecas/ prontas, efeitos/)
+- copia modelos/remotion/src por cima (Root, Edicao, Legendas, Elementos, pecas/ prontas, efeitos/) e render-blocos.mjs
 - src/efeitos/ é reescrito pelo renderizar a cada render com os efeitos do cliente (<cliente>/marca/efeitos/)
 """
 from __future__ import annotations
@@ -59,6 +59,8 @@ def main():
             continue
         destino.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(f, destino)
+    for f in MODELO.glob("*.mjs"):  # render-blocos.mjs (render em blocos com cache)
+        shutil.copy2(f, proj / f.name)
     for velho in ("Composition.tsx", "MyComposition.tsx"):
         (src / velho).unlink(missing_ok=True)
     (proj / "public").mkdir(exist_ok=True)
