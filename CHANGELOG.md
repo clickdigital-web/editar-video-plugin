@@ -2,6 +2,8 @@
 
 ## 0.2.0 — 2026-12-15
 Aprendizados do primeiro vídeo aprovado como padrão.
+- **Organização por cliente:** `<cliente>/marca/` (kit da marca) + `<cliente>/vid-N/`; `padrao-geral.md`, `CLAUDE.md` e `.editar-video/` na raiz. Os scripts acham o ambiente subindo de pasta. `marcas/<cliente>/` antigo: mover para `<cliente>/marca/`.
+- **Kit da marca compartilhável:** `kit_marca exportar | importar | conferir` (zip, pasta ou URL git). Efeitos personalizados vivem no kit (`marca/efeitos/`) e o render usa só os do cliente do vídeo.
 - **Regra 9: padrão do cliente obrigatório.** Todo cliente ganha `marcas/<cliente>/marca.md` + `padrao.md`, e a pasta de trabalho ganha `padrao-geral.md` e um `CLAUDE.md` que aponta para eles. Lidos ao iniciar, criados depois da aprovação (fases 2 e 3) e finalizados obrigatoriamente na fase 8. Correção do usuário vira regra na hora. Modelos em `modelos/padrao.md`, `padrao-geral.md` e `CLAUDE-trabalho.md`.
 - Regras de composição nos guias: nada cobre o rosto (elementos abaixo do queixo, conferidos com zoom); tela dividida com a pessoa recortada (`remove-background`) na frente do painel; legenda some quando a pessoa está embaixo; destaque só com cores da marca.
 - Peças prontas do Remotion em `src/pecas/`: `PalavraGigante`, `TelaDividida` (cards/ondas, com recorte na frente), `Carimbo`, `CartelaFrase`, `Encerramento`, `Vinheta`. Efeitos em `src/efeitos/` com o mesmo nome têm prioridade.
