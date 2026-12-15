@@ -1,6 +1,6 @@
 # editar-video-plugin
 
-Claude Code plugin for video editing, with the `editar`, `marca`, `legendar` and `cortar` skills. Version 1.0.0.
+Claude Code plugin for video editing, with the `editar`, `marca`, `legendar` and `cortar` skills.
 
 **From raw footage to a finished, on-brand Reel.** A [Claude Code](https://code.claude.com) plugin that runs the whole editing workflow in phases:
 

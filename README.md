@@ -1,6 +1,6 @@
 # editar-video-plugin
 
-Plugin do Claude Code para edição de vídeo, com as skills `editar`, `marca`, `legendar` e `cortar`. Versão 1.0.0.
+Plugin do Claude Code para edição de vídeo, com as skills `editar`, `marca`, `legendar` e `cortar`.
 
 **Do material bruto ao Reels pronto, com a cara da marca.** Um plugin do [Claude Code](https://code.claude.com) que conduz a edição de vídeo inteira em fases: prepara o ambiente sozinho, estuda a identidade visual do cliente (site, Instagram, logo), analisa e pesquisa referências, corta por fala ou por montagem, aplica motion e legendas nas cores e fontes da marca, coloca sons com licença registrada, renderiza, confere o próprio resultado e exporta.
 
@@ -129,6 +129,7 @@ As chaves vão no `.env` da pasta de trabalho (modelo em [.env.example](.env.exa
   - `inventario`, `transcrever`, `folha_quadros`, `ritmo`, `baixar_referencia`: análise.
   - `prancha_marca`, `kit_marca`: marca e kit compartilhável.
   - `cortar`: aplica o `edl.json`.
+  - `recortar_trechos`: recorte de fundo só nos trechos que usam a pessoa recortada.
   - `renderizar`: monta as props e renderiza no Remotion.
   - `buscar_sons`: Freesound.
   - `conferir`, `exportar`: conferência e exportação.

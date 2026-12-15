@@ -9,6 +9,10 @@ export const cor = (marca: Marca, k: string, padrao: string) => marca.cores?.[k]
 export const fonte = (marca: Marca, papel: Papel) => (papel === 'impacto' && !marca.fontes?.impacto ? familia(marca, 'titulo') : familia(marca, papel));
 export const pesoDe = (marca: Marca, papel: Papel) => (papel === 'impacto' && !marca.fontes?.impacto ? 900 : peso(marca, papel));
 
+// Primeiro quadro do arquivo de recorte a mostrar quando o elemento começa. Com recorte por trecho
+// (recorteInicio), o arquivo começa em recorteInicio no tempo do cortado.mp4; sem ele, é o recorte do vídeo inteiro.
+export const trimRecorte = (elemento: Elemento, fps: number) => Math.max(0, Math.round((elemento.inicio - (elemento.recorteInicio ?? 0)) * fps));
+
 export const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 
 export const mola = (frame: number, fps: number, de = 0, cfg = {damping: 13, stiffness: 190}) => spring({frame: frame - de, fps, config: cfg});

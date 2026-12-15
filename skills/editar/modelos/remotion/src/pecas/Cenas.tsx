@@ -1,7 +1,7 @@
 import {Video} from '@remotion/media';
 import React from 'react';
 import {AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
-import {clamp, cor, fonte, iniciais, mola, pesoDe, saida, type PropsPeca} from './base';
+import {clamp, cor, fonte, iniciais, mola, pesoDe, saida, trimRecorte, type PropsPeca} from './base';
 
 /** Vinheta: bordas escurecidas na cor de fundo da marca. Use do início ao fim, como primeiro elemento. */
 export const Vinheta: React.FC<PropsPeca> = ({marca}) => (
@@ -62,7 +62,7 @@ export const CartelaFrase: React.FC<PropsPeca> = ({marca, elemento, ...rest}) =>
       </AbsoluteFill>
       {elemento.arquivo ? (
         <AbsoluteFill style={{transform: `translateY(${desce * fundo}px)`, opacity: fundo}}>
-          <Video src={staticFile(elemento.arquivo)} muted trimBefore={Math.round(elemento.inicio * fps)} objectFit="cover" style={{width: '100%', height: '100%'}} />
+          <Video src={staticFile(elemento.arquivo)} muted trimBefore={trimRecorte(elemento, fps)} objectFit="cover" style={{width: '100%', height: '100%'}} />
         </AbsoluteFill>
       ) : null}
       <AbsoluteFill style={{background: `linear-gradient(180deg, transparent 52%, ${fd}E6 70%, ${fd} 100%)`, opacity: fundo}} />

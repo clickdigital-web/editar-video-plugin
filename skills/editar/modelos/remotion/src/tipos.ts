@@ -27,6 +27,8 @@ export type Elemento = {
   subtexto?: string;
   arquivo?: string; // dentro de public/ (insert, imagem, peças do HyperFrames)
   inicioFonte?: number; // insert: de onde começa no arquivo (s)
+  recorteInicio?: number; // recorte por trecho (recortar_trechos.py): segundo do cortado.mp4 em que o arquivo de recorte começa
+  recorte?: boolean; // custom: true = recortar_trechos.py gera o recorte deste elemento; false = não gera
   posicao?: 'topo' | 'centro' | 'baixo' | 'canto';
   intensidade?: number; // zoom: 1.08 = 8%
   componente?: string; // custom: nome registrado em efeitos/index.ts

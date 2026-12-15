@@ -2,7 +2,7 @@ import {Video} from '@remotion/media';
 import React from 'react';
 import {AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import type {Marca} from '../tipos';
-import {clamp, cor, fonte, iniciais, mola, pesoDe, type PropsPeca} from './base';
+import {clamp, cor, fonte, iniciais, mola, pesoDe, trimRecorte, type PropsPeca} from './base';
 
 type Linha = {t: string; ini: number; estilo?: 'fino' | 'forte' | 'tarja'};
 type CardP = {texto: string; sub?: string; claro?: boolean};
@@ -172,7 +172,7 @@ export const TelaDividida: React.FC<PropsPeca> = ({marca, elemento, duracaoFrame
       </div>
       {elemento.arquivo ? (
         <div style={{position: 'absolute', inset: 0, transform: `translateY(${desloc * p}px)`, filter: `drop-shadow(0 -10px 30px rgba(0,0,0,${0.45 * p}))`}}>
-          <Video src={staticFile(elemento.arquivo)} muted trimBefore={trim} objectFit="cover" style={{width: '100%', height: '100%'}} />
+          <Video src={staticFile(elemento.arquivo)} muted trimBefore={trimRecorte(elemento, fps)} objectFit="cover" style={{width: '100%', height: '100%'}} />
         </div>
       ) : null}
     </AbsoluteFill>

@@ -34,4 +34,4 @@ Registre no `projeto.md`: plano aprovado, duração final, arquivos usados.
 Não deixe gravação parada no fim só para caber a tela final: corte logo depois da última palavra e use `"duracaoExtra": <segundos>` no `edicao.json` (fase 5). Assim o encerramento fica só com música e nenhum ruído da sala vaza.
 
 ## Mudou o corte depois do recorte de fundo?
-O recorte (`remove-background`, fase 5) é feito sobre o `cortado.mp4` e precisa casar quadro a quadro. Se o corte mudar num trecho, refaça o recorte **só daquele trecho** e emende (ffmpeg concat do webm), em vez de reprocessar o vídeo inteiro.
+O recorte (`remove-background`, fase 5) é feito por trecho sobre o `cortado.mp4` e precisa casar quadro a quadro. Depois de mudar o corte, regere o `edicao.json` e rode `recortar_trechos` de novo: ele só recorta outra vez os trechos cujos quadros mudaram e reaproveita os outros.
