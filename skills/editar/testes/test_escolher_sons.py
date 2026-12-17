@@ -8,7 +8,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from comum import info_midia  # noqa: E402
-from escolher_sons import gerar_pagina, historico, ler_candidatos, previa_sob_fala  # noqa: E402
+from comum import ler_json  # noqa: E402
+from escolher_sons import (gerar_pagina, historico, interpretar, ler_candidatos, previa_sob_fala,  # noqa: E402
+                           registrar)
 from midia import fala_sintetica, trilha_sintetica  # noqa: E402
 
 
@@ -96,6 +98,61 @@ class TestEscolherSons(unittest.TestCase):
         self.assertNotIn("C:\\", html)
         for src in __import__("re").findall(r'src="([^"]+)"', html):
             self.assertTrue((vid / "trabalho" / "sons" / src).exists(), src)
+
+
+class TestRegistrar(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.raiz = Path(self._tmp.name)
+        self.vid = montar_vid(self.raiz)
+        self.cand = ler_candidatos(self.vid)
+        self.padrao = self.raiz / "padaria-sol" / "marca" / "padrao.md"
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_interpretar_flexivel(self):
+        e = interpretar("trilha 2 , WHOOSH b e pop a", self.cand)
+        self.assertEqual(e["trilha"]["rotulo"], "Trilha 2")
+        self.assertEqual({k: v["rotulo"] for k, v in e["efeitos"].items()}, {"Whoosh": "Whoosh B", "Pop": "Pop A"})
+        self.assertIsNone(interpretar("Sem trilha, Pop C", self.cand)["trilha"])
+        self.assertIsNone(interpretar("nenhuma trilha", self.cand)["trilha"])
+
+    def test_rotulo_invalido(self):
+        with self.assertRaisesRegex(ValueError, "Trilha 1.*Pop C"):
+            interpretar("Trilha 9", self.cand)
+
+    def test_dois_da_mesma_categoria_falha(self):
+        with self.assertRaisesRegex(ValueError, "Whoosh"):
+            interpretar("Trilha 1, Whoosh A, Whoosh B", self.cand)
+
+    def test_registrar(self):
+        registrar(self.vid, "Trilha 2, Whoosh B")
+        registrar(self.vid, "Trilha 2, Whoosh B")
+        cred = (self.vid / "creditos.md").read_text(encoding="utf-8")
+        self.assertEqual(cred.count("b.mp3"), 1)
+        self.assertEqual(cred.count("whoosh-short.mp3"), 1)
+        self.assertIn("Pixabay Content License", cred)
+        self.assertIn("sons escolhidos: Trilha 2, Whoosh B", (self.vid / "projeto.md").read_text(encoding="utf-8"))
+        self.assertTrue(historico(self.padrao)["usados"] >= {"b.mp3", "whoosh-short.mp3", "a.mp3"})
+        texto = self.padrao.read_text(encoding="utf-8")
+        self.assertEqual(texto.count("- Usados:"), 1)
+        self.assertIn("## Não fazer", texto)
+        esc = ler_json(self.vid / "trabalho" / "sons" / "escolha.json")
+        self.assertEqual(esc["trilha"]["arquivo"], "trabalho/musica/b.mp3")
+        self.assertEqual(esc["efeitos"]["Whoosh"]["arquivo"], "trabalho/sons/whoosh-short.mp3")
+
+    def test_registrar_cria_linha_usados(self):
+        self.padrao.write_text("# Padrão\n\n## Áudio\n- Música: calma\n\n## Tom\n- leve\n", encoding="utf-8")
+        registrar(self.vid, "Sem trilha, Pop B")
+        texto = self.padrao.read_text(encoding="utf-8")
+        self.assertIn("- Usados: click.mp3", texto)
+        self.assertLess(texto.index("- Usados:"), texto.index("## Tom"))
+
+    def test_registrar_sem_padrao_nao_quebra(self):
+        self.padrao.unlink()
+        registrar(self.vid, "Trilha 1")
+        self.assertTrue((self.vid / "trabalho" / "sons" / "escolha.json").exists())
 
 
 if __name__ == "__main__":

@@ -260,6 +260,94 @@ def gerar_pagina(vid: Path) -> Path:
     return destino
 
 
+SEM_TRILHA = {"sem trilha", "nenhuma trilha", "sem musica", "nenhuma musica"}
+
+
+def _norm(texto: str) -> str:
+    sem_acento = "".join(c for c in unicodedata.normalize("NFKD", texto) if not unicodedata.combining(c))
+    return re.sub(r"\s+", " ", sem_acento).strip().lower()
+
+
+def interpretar(texto: str, candidatos: dict) -> dict:
+    """"Trilha 2, Whoosh B e Pop A" -> {"trilha": item | None, "efeitos": {categoria: item}} (maiúsculas, acentos e
+    espaços não importam). Rótulo desconhecido ou dois da mesma categoria -> ValueError com os rótulos válidos."""
+    por_rotulo = {_norm(i["rotulo"]).replace(" ", ""): i for i in candidatos["trilhas"] + candidatos["efeitos"]}
+    validos = ", ".join([i["rotulo"] for i in candidatos["trilhas"] + candidatos["efeitos"]] + ["Sem trilha"])
+    escolha: dict = {"trilha": None, "efeitos": {}}
+    viu_trilha = False
+    for parte in re.split(r",|;|\+|\be\b", _norm(texto)):
+        parte = parte.strip(" .")
+        if not parte:
+            continue
+        if parte in SEM_TRILHA:
+            item = None
+        elif (item := por_rotulo.get(parte.replace(" ", ""))) is None:
+            raise ValueError(f"Não reconheci {parte!r}. Rótulos válidos: {validos}")
+        if item is None or item in candidatos["trilhas"]:
+            if viu_trilha:
+                raise ValueError(f"Escolha só uma trilha. Rótulos válidos: {validos}")
+            viu_trilha, escolha["trilha"] = True, item
+        else:
+            cat = item["categoria"]
+            if cat in escolha["efeitos"]:
+                raise ValueError(f"Escolha um só efeito de {cat}. Rótulos válidos: {validos}")
+            escolha["efeitos"][cat] = item
+    return escolha
+
+
+def _linha_credito(tipo: str, item: dict) -> str:
+    nome = Path(item["arquivo"]).name
+    autor = f" por {item['autor']}" if item.get("autor") else ""
+    origem = f" — {item['origem']}" if item.get("origem") else ""
+    return f"- {tipo} `{nome}`: \"{item.get('nome') or nome}\"{autor} — {item['licenca']}{origem}\n"
+
+
+def _anotar_creditos(vid: Path, escolhidos: list[tuple[str, dict]]) -> None:
+    arq = vid / "creditos.md"
+    texto = arq.read_text(encoding="utf-8-sig") if arq.exists() else "# Créditos e licenças\n\n"
+    for tipo, item in escolhidos:
+        if f"`{Path(item['arquivo']).name}`" not in texto:
+            texto += _linha_credito(tipo, item)
+    arq.write_text(texto, encoding="utf-8", newline="\n")
+
+
+def _anotar_usados(padrao: Path, nomes: list[str]) -> None:
+    if not padrao.exists() or not nomes:
+        return
+    linhas = padrao.read_text(encoding="utf-8-sig").splitlines()
+    ini = next((i for i, l in enumerate(linhas) if l.startswith("## ") and _norm(l[3:]) == "audio"), None)
+    if ini is None:
+        linhas += ["", "## Áudio", f"- Usados: {', '.join(nomes)}"]
+    else:
+        fim = next((i for i in range(ini + 1, len(linhas)) if linhas[i].startswith("## ")), len(linhas))
+        pos = next((i for i in range(ini + 1, fim) if re.match(r"^\s*-\s*Usados:", linhas[i], re.I)), None)
+        if pos is None:
+            ultimo = max((i for i in range(ini + 1, fim) if linhas[i].strip()), default=ini)
+            linhas.insert(ultimo + 1, f"- Usados: {', '.join(nomes)}")
+        else:
+            atuais = [x.strip() for x in linhas[pos].split(":", 1)[1].split(",") if x.strip()]
+            novos = [n for n in nomes if n.lower() not in {a.lower() for a in atuais}]
+            linhas[pos] = f"- Usados: {', '.join(atuais + novos)}"
+    padrao.write_text("\n".join(linhas) + "\n", encoding="utf-8", newline="\n")
+
+
+def registrar(vid: Path, texto: str) -> dict:
+    vid = Path(vid).resolve()
+    cand = ler_candidatos(vid)
+    esc = interpretar(texto, cand)
+    hoje = dt.date.today().isoformat()
+    dados = {"trilha": esc["trilha"], "efeitos": esc["efeitos"], "texto": texto.strip(), "data": hoje}
+    salvar_json(vid / "trabalho" / "sons" / "escolha.json", dados)
+    escolhidos = ([("Trilha", esc["trilha"])] if esc["trilha"] else []) + [("Som", e) for e in esc["efeitos"].values()]
+    _anotar_creditos(vid, escolhidos)
+    projeto = vid / "projeto.md"
+    anterior = projeto.read_text(encoding="utf-8-sig") if projeto.exists() else f"# {vid.name}\n"
+    projeto.write_text(anterior.rstrip("\n") + f"\n- {hoje} — sons escolhidos: {texto.strip()}\n",
+                       encoding="utf-8", newline="\n")
+    _anotar_usados(_padrao_do_cliente(vid), [Path(i["arquivo"]).name for _, i in escolhidos])
+    return dados
+
+
 def main():
     garantir_utf8()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
