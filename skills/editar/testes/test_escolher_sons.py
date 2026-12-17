@@ -1,0 +1,102 @@
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from comum import info_midia  # noqa: E402
+from escolher_sons import gerar_pagina, historico, ler_candidatos, previa_sob_fala  # noqa: E402
+from midia import fala_sintetica, trilha_sintetica  # noqa: E402
+
+
+def montar_vid(raiz: Path, dur_video: float = 12, com_licenca: bool = True) -> Path:
+    vid = raiz / "padaria-sol" / "vid-1"
+    trab = vid / "trabalho"
+    _, palavras = fala_sintetica(trab / "cortado.mp4", dur=dur_video)
+    (trab / "cortado.palavras.json").write_text(json.dumps(palavras), encoding="utf-8")
+    for n in ("a", "b", "c"):
+        trilha_sintetica(trab / "musica" / f"{n}.mp3", dur=20)
+    for n in ("whoosh", "whoosh-short", "pop", "click", "glitch-1"):
+        trilha_sintetica(trab / "sons" / f"{n}.mp3", dur=1)
+    lic = "Pixabay Content License" if com_licenca else ""
+    cand = {
+        "trilhas": [{"arquivo": f"trabalho/musica/{n}.mp3", "nome": f"Faixa {n.upper()}", "licenca": lic,
+                     "origem": "https://exemplo/x", "autor": "Autor", "inicioFonte": 1.0, "bpm": 110}
+                    for n in ("a", "b", "c")],
+        "efeitos": [{"categoria": "Whoosh", "arquivo": "trabalho/sons/whoosh.mp3", "nome": "whoosh", "licenca": "CC0",
+                     "origem": "hyperframes", "autor": "Pixabay"},
+                    {"categoria": "Whoosh", "arquivo": "trabalho/sons/whoosh-short.mp3", "nome": "whoosh curto",
+                     "licenca": "CC0", "origem": "hyperframes", "autor": "Pixabay"},
+                    {"categoria": "Pop", "arquivo": "trabalho/sons/pop.mp3", "nome": "pop", "licenca": "CC0",
+                     "origem": "hyperframes", "autor": "Pixabay"},
+                    {"categoria": "Pop", "arquivo": "trabalho/sons/click.mp3", "nome": "click", "licenca": "CC0",
+                     "origem": "hyperframes", "autor": "Pixabay"},
+                    {"categoria": "Pop", "arquivo": "trabalho/sons/glitch-1.mp3", "nome": "glitch", "licenca": "CC0",
+                     "origem": "hyperframes", "autor": "Pixabay"}]}
+    (trab / "sons" / "candidatos.json").write_text(json.dumps(cand, ensure_ascii=False), encoding="utf-8")
+    marca = raiz / "padaria-sol" / "marca"
+    marca.mkdir(parents=True)
+    (marca / "padrao.md").write_text("# Padrão\n\n## Áudio\n- Usados: a.mp3, whoosh.mp3\n- Não quer: glitch-1.mp3\n\n"
+                                     "## Não fazer\n- nada\n", encoding="utf-8")
+    return vid
+
+
+class TestEscolherSons(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.raiz = Path(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_rotulos(self):
+        c = ler_candidatos(montar_vid(self.raiz))
+        self.assertEqual([t["rotulo"] for t in c["trilhas"]], ["Trilha 1", "Trilha 2", "Trilha 3"])
+        self.assertEqual([e["rotulo"] for e in c["efeitos"]], ["Whoosh A", "Whoosh B", "Pop A", "Pop B", "Pop C"])
+
+    def test_sem_licenca_falha(self):
+        with self.assertRaisesRegex(ValueError, "licen"):
+            ler_candidatos(montar_vid(self.raiz, com_licenca=False))
+
+    def test_arquivo_inexistente_falha(self):
+        vid = montar_vid(self.raiz)
+        (vid / "trabalho" / "musica" / "b.mp3").unlink()
+        with self.assertRaisesRegex(ValueError, "b.mp3"):
+            ler_candidatos(vid)
+
+    def test_historico(self):
+        montar_vid(self.raiz)
+        h = historico(self.raiz / "padaria-sol" / "marca" / "padrao.md")
+        self.assertEqual(h, {"usados": {"a.mp3", "whoosh.mp3"}, "vetados": {"glitch-1.mp3"}})
+        self.assertEqual(historico(self.raiz / "nao-existe.md"), {"usados": set(), "vetados": set()})
+
+    def test_previa_sob_fala(self):
+        vid = montar_vid(self.raiz)
+        trab = vid / "trabalho"
+        p = previa_sob_fala(trab / "cortado.mp4", trab / "musica" / "a.mp3", 1.0, self.raiz / "p.mp3")
+        self.assertAlmostEqual(info_midia(p)["duracao"], 12, delta=0.3)  # vídeo de 12 s: prévia encurta
+
+    def test_previa_video_curto(self):
+        vid = montar_vid(self.raiz, dur_video=8)
+        trab = vid / "trabalho"
+        p = previa_sob_fala(trab / "cortado.mp4", trab / "musica" / "a.mp3", 0, self.raiz / "p.mp3")
+        self.assertAlmostEqual(info_midia(p)["duracao"], 8, delta=0.3)
+
+    def test_pagina(self):
+        vid = montar_vid(self.raiz)
+        html = gerar_pagina(vid).read_text(encoding="utf-8")
+        self.assertEqual(html.count("<audio"), 3 * 2 + 5)
+        self.assertIn("Sem trilha", html)
+        self.assertIn("usado antes", html)
+        self.assertIn("o cliente não quer", html)
+        self.assertNotIn(str(self.raiz), html)
+        self.assertNotIn("C:\\", html)
+        for src in __import__("re").findall(r'src="([^"]+)"', html):
+            self.assertTrue((vid / "trabalho" / "sons" / src).exists(), src)
+
+
+if __name__ == "__main__":
+    unittest.main()
