@@ -6,10 +6,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import isolamento  # noqa: E402,F401  (ambiente em pasta temporária, sem rede)
 
 from comum import info_midia  # noqa: E402
 from comum import ler_json  # noqa: E402
-from escolher_sons import (gerar_pagina, historico, interpretar, ler_candidatos, previa_sob_fala,  # noqa: E402
+from escolher_sons import (conferir_escolha, gerar_pagina, historico, interpretar, ler_candidatos, previa_sob_fala,  # noqa: E402
                            registrar)
 from midia import fala_sintetica, trilha_sintetica  # noqa: E402
 
@@ -117,6 +118,40 @@ class TestRegistrar(unittest.TestCase):
         self.assertEqual({k: v["rotulo"] for k, v in e["efeitos"].items()}, {"Whoosh": "Whoosh B", "Pop": "Pop A"})
         self.assertIsNone(interpretar("Sem trilha, Pop C", self.cand)["trilha"])
         self.assertIsNone(interpretar("nenhuma trilha", self.cand)["trilha"])
+
+    def test_letra_e_nao_quebra(self):
+        cand = {"trilhas": [], "efeitos": [{"categoria": "Whoosh", "rotulo": f"Whoosh {l}", "arquivo": f"{l}.mp3"}
+                                         for l in "ABCDE"]}
+        self.assertEqual(interpretar("whoosh e", cand)["efeitos"]["Whoosh"]["rotulo"], "Whoosh E")
+        self.assertEqual(interpretar("whoosh a e", cand)["efeitos"]["Whoosh"]["rotulo"], "Whoosh A")
+
+    def test_sem_trilha_explicita_obrigatoria(self):
+        with self.assertRaisesRegex(ValueError, "Sem trilha"):
+            interpretar("Whoosh B", self.cand)
+
+    def test_categoria_com_caixa_diferente_vira_uma(self):
+        arq = self.vid / "trabalho" / "sons" / "candidatos.json"
+        dados = json.loads(arq.read_text(encoding="utf-8"))
+        dados["efeitos"][3]["categoria"] = "POP"
+        arq.write_text(json.dumps(dados), encoding="utf-8")
+        self.assertEqual([e["rotulo"] for e in ler_candidatos(self.vid)["efeitos"]][2:],
+                         ["Pop A", "Pop B", "Pop C"])
+
+    def test_historico_sem_acento(self):
+        self.padrao.write_text("## Audio\n- Usados: a.mp3\n- Nao quer: c.mp3\n", encoding="utf-8")
+        self.assertEqual(historico(self.padrao), {"usados": {"a.mp3"}, "vetados": {"c.mp3"}})
+
+    def test_render_exige_escolha(self):
+        plano = {"musica": {"arquivo": "trabalho/musica/b.mp3"}}
+        self.assertIn("escolher_sons", conferir_escolha(self.vid, plano))
+        registrar(self.vid, "Trilha 2")
+        self.assertIsNone(conferir_escolha(self.vid, plano))
+        self.assertIsNone(conferir_escolha(self.vid, {}))  # sem sons nem música: nada a escolher
+        import os, time
+        cand = self.vid / "trabalho" / "sons" / "candidatos.json"
+        futuro = time.time() + 60
+        os.utime(cand, (futuro, futuro))  # candidatos novos depois da escolha
+        self.assertIn("escolher_sons", conferir_escolha(self.vid, plano))
 
     def test_rotulo_invalido(self):
         with self.assertRaisesRegex(ValueError, "Trilha 1.*Pop C"):

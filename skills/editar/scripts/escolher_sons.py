@@ -48,20 +48,22 @@ def ler_candidatos(vid: Path) -> dict:
     for i, t in enumerate(trilhas, 1):
         t["rotulo"] = f"Trilha {i}"
     contagem: dict[str, int] = {}
+    nomes_cat: dict[str, str] = {}  # "POP"/"Pop" e "Transição"/"Transicao" viram a mesma categoria
     for e in efeitos:
         cat = str(e.get("categoria") or "Efeito").strip()
+        cat = nomes_cat.setdefault(_norm(cat), cat)
         e["categoria"] = cat
         n = contagem.get(cat, 0)
         contagem[cat] = n + 1
         e["rotulo"] = f"{cat} {string.ascii_uppercase[n]}"
-    return {"trilhas": trilhas, "efeitos": efeitos}
+    return {"trilhas": trilhas, "efeitos": efeitos, "volumeSobFala": float(dados.get("volumeSobFala", VOLUME_SOB_FALA))}
 
 
 def _secao_audio(texto: str) -> list[str]:
     linhas, dentro = [], False
     for linha in texto.splitlines():
         if linha.startswith("## "):
-            dentro = linha[3:].strip().lower() == "áudio"
+            dentro = _norm(linha[3:]) == "audio"
             continue
         if dentro:
             linhas.append(linha)
@@ -77,10 +79,12 @@ def historico(padrao_md: Path) -> dict:
     if not Path(padrao_md).exists():
         return h
     for linha in _secao_audio(Path(padrao_md).read_text(encoding="utf-8-sig")):
-        if m := re.match(r"^\s*-\s*Usados:\s*(.*)$", linha, re.I):
-            h["usados"] |= _lista(m.group(1))
-        elif m := re.match(r"^\s*-\s*Não quer:\s*(.*)$", linha, re.I):
-            h["vetados"] |= _lista(m.group(1))
+        chave, _, valor = linha.partition(":")
+        chave = _norm(chave).lstrip("- ").strip()
+        if chave == "usados":
+            h["usados"] |= _lista(valor)
+        elif chave == "nao quer":
+            h["vetados"] |= _lista(valor)
     return h
 
 
@@ -147,6 +151,7 @@ def gerar_pagina(vid: Path) -> Path:
         shutil.rmtree(pasta)
     pasta.mkdir(parents=True)
     cortado = vid / "trabalho" / "cortado.mp4"
+    tem_fala = cortado.exists() and info_midia(cortado)["tem_audio"]
 
     blocos_trilha = []
     for t in _ordenar(cand["trilhas"], hist):
@@ -154,7 +159,10 @@ def gerar_pagina(vid: Path) -> Path:
         fonte = vid / t["arquivo"]
         ini = float(t.get("inicioFonte") or 0)
         pura = _trecho(fonte, ini, DUR_TRILHA_PURA, pasta / f"trilha-{n}-pura.mp3")
-        sob = previa_sob_fala(cortado, fonte, ini, pasta / f"trilha-{n}-sob-fala.mp3")
+        sob = (previa_sob_fala(cortado, fonte, ini, pasta / f"trilha-{n}-sob-fala.mp3", volume=cand["volumeSobFala"])
+               if tem_fala else None)
+        player_sob = (f'<span>Sob a fala</span><audio controls preload="none" src="escolha/{sob.name}"></audio>'
+                      if sob else "")
         veto = " vetado" if Path(t["arquivo"]).name.lower() in hist["vetados"] else ""
         blocos_trilha.append(f"""
       <label class="opcao{veto}">
@@ -165,7 +173,7 @@ def gerar_pagina(vid: Path) -> Path:
           <div class="meta">{_meta(t)}</div>
           <div class="players">
             <span>Pura</span><audio controls preload="none" src="escolha/{pura.name}"></audio>
-            <span>Sob a fala</span><audio controls preload="none" src="escolha/{sob.name}"></audio>
+            {player_sob}
           </div>
         </div>
       </label>""")
@@ -242,7 +250,9 @@ def gerar_pagina(vid: Path) -> Path:
   const resumo = document.getElementById('resumo');
   function atualizar() {{
     const marcados = [...document.querySelectorAll('input[type=radio]:checked')].map(i => i.value).filter(Boolean);
-    resumo.textContent = marcados.length ? marcados.join(', ') : 'Escolha uma trilha';
+    const trilha = document.querySelector('input[name=trilha]:checked');
+    resumo.textContent = trilha ? marcados.join(', ') : 'Escolha uma trilha (ou Sem trilha)';
+    document.getElementById('copiar').disabled = !trilha;
   }}
   document.addEventListener('change', atualizar);
   document.addEventListener('play', e => document.querySelectorAll('audio').forEach(a => a !== e.target && a.pause()), true);
@@ -269,20 +279,34 @@ def _norm(texto: str) -> str:
 
 
 def interpretar(texto: str, candidatos: dict) -> dict:
-    """"Trilha 2, Whoosh B e Pop A" -> {"trilha": item | None, "efeitos": {categoria: item}} (maiúsculas, acentos e
-    espaços não importam). Rótulo desconhecido ou dois da mesma categoria -> ValueError com os rótulos válidos."""
-    por_rotulo = {_norm(i["rotulo"]).replace(" ", ""): i for i in candidatos["trilhas"] + candidatos["efeitos"]}
-    validos = ", ".join([i["rotulo"] for i in candidatos["trilhas"] + candidatos["efeitos"]] + ["Sem trilha"])
+    """"Trilha 2, Whoosh B e Pop A" -> {"trilha": item | None, "efeitos": {categoria: item}}. Maiúsculas, acentos e
+    espaços não importam; casa os rótulos conhecidos (o mais longo primeiro), então "Whoosh E" não vira "Whoosh" + "e".
+    Rótulo desconhecido, dois do mesmo tipo ou trilha não escolhida -> ValueError com os rótulos válidos."""
+    itens = candidatos["trilhas"] + candidatos["efeitos"]
+    rotulos = {_norm(i["rotulo"]): i for i in itens}
+    for sem in SEM_TRILHA:
+        rotulos[sem] = None
+    juntos = {r.replace(" ", ""): r for r in rotulos}
+    validos = ", ".join([i["rotulo"] for i in itens] + ["Sem trilha"])
     escolha: dict = {"trilha": None, "efeitos": {}}
     viu_trilha = False
-    for parte in re.split(r",|;|\+|\be\b", _norm(texto)):
-        parte = parte.strip(" .")
-        if not parte:
+    palavras = re.sub(r"[,;+]", " , ", _norm(texto)).replace(".", " ").split()
+    i = 0
+    while i < len(palavras):
+        if palavras[i] in (",", "e"):
+            i += 1
             continue
-        if parte in SEM_TRILHA:
-            item = None
-        elif (item := por_rotulo.get(parte.replace(" ", ""))) is None:
-            raise ValueError(f"Não reconheci {parte!r}. Rótulos válidos: {validos}")
+        for k in (3, 2, 1):
+            trecho = palavras[i:i + k]
+            if "," in trecho:
+                continue
+            chave = juntos.get("".join(trecho))  # "trilha 2", "trilha2" e "trilha  2" valem igual
+            if chave is not None:
+                break
+        else:
+            raise ValueError(f"Não reconheci {palavras[i]!r}. Rótulos válidos: {validos}")
+        i += len(trecho)
+        item = rotulos[chave]
         if item is None or item in candidatos["trilhas"]:
             if viu_trilha:
                 raise ValueError(f"Escolha só uma trilha. Rótulos válidos: {validos}")
@@ -292,7 +316,24 @@ def interpretar(texto: str, candidatos: dict) -> dict:
             if cat in escolha["efeitos"]:
                 raise ValueError(f"Escolha um só efeito de {cat}. Rótulos válidos: {validos}")
             escolha["efeitos"][cat] = item
+    if candidatos["trilhas"] and not viu_trilha:
+        raise ValueError(f"Faltou a trilha: escolha uma ou diga \"Sem trilha\". Rótulos válidos: {validos}")
     return escolha
+
+
+def conferir_escolha(vid: Path, plano: dict) -> str | None:
+    """Antes do render final: com sons ou música no plano, a escolha do usuário tem de existir e ser mais nova
+    que os candidatos. Devolve a mensagem de erro, ou None se está tudo certo."""
+    if not (plano.get("musica") or plano.get("sons")):
+        return None
+    sons = Path(vid) / "trabalho" / "sons"
+    escolha, cand = sons / "escolha.json", sons / "candidatos.json"
+    if not escolha.exists():
+        return ("O usuário ainda não escolheu trilha e efeitos: rode escolher_sons (fase 6) e registre a escolha "
+                "antes do render final.")
+    if cand.exists() and cand.stat().st_mtime > escolha.stat().st_mtime:
+        return "Os candidatos mudaram depois da escolha: rode escolher_sons de novo e registre a nova escolha."
+    return None
 
 
 def _linha_credito(tipo: str, item: dict) -> str:
@@ -312,7 +353,10 @@ def _anotar_creditos(vid: Path, escolhidos: list[tuple[str, dict]]) -> None:
 
 
 def _anotar_usados(padrao: Path, nomes: list[str]) -> None:
-    if not padrao.exists() or not nomes:
+    if not nomes:
+        return
+    if not padrao.exists():
+        print(f"Aviso: {padrao} não existe; a escolha não entrou no histórico do cliente (regra 9: crie o padrao.md).")
         return
     linhas = padrao.read_text(encoding="utf-8-sig").splitlines()
     ini = next((i for i, l in enumerate(linhas) if l.startswith("## ") and _norm(l[3:]) == "audio"), None)

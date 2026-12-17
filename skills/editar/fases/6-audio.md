@@ -12,7 +12,7 @@ O usuário escolhe a trilha e os efeitos **ouvindo**; você não decide sozinho 
     "efeitos": [{"categoria": "Whoosh", "arquivo": "trabalho/sons/whoosh.mp3", "nome": "whoosh", "licenca": "…",
                  "origem": "…", "autor": "…"}]}
    ```
-3. **Página:** `escolher_sons vid-N` gera `trabalho/sons/escolha.html` (cada trilha pura e **sob 15 s da fala real** no volume em que vai ficar; efeitos com player; selos "usado antes"/"o cliente não quer"). Sirva a pasta em segundo plano — `python -m http.server 8765 --bind 127.0.0.1 --directory vid-N/trabalho/sons` — e abra `http://127.0.0.1:8765/escolha.html` no painel do navegador (aberta como arquivo, o painel desliga o resumo e o botão Copiar). Pare o servidor depois da escolha.
+3. **Página:** `escolher_sons vid-N` gera `trabalho/sons/escolha.html` (cada trilha pura e **sob 15 s da fala real** no volume em que vai ficar; efeitos com player; selos "usado antes"/"o cliente não quer"). Sirva a pasta em segundo plano — `python -m http.server 8765 --bind 127.0.0.1 --directory vid-N/trabalho/sons` (porta ocupada → use outra) — e abra `http://127.0.0.1:<porta>/escolha.html` no painel do navegador; confira que o título da página nomeia o cliente e o vídeo certos (aberta como arquivo, o painel desliga o resumo e o botão Copiar). Pare o servidor depois da escolha.
 4. **Pergunte** qual trilha e quais efeitos. Vale o resumo copiado da página ou texto livre ("trilha 2, whoosh b", "sem trilha"). "Quero algo mais animado/calmo" → volte ao passo 1 com o novo clima.
 5. **Registre:** `escolher_sons vid-N --registrar "<resposta>"` → `trabalho/sons/escolha.json`, créditos em `creditos.md`, linha em `projeto.md` e os arquivos em `padrao.md` › Áudio › `- Usados:`. Se o usuário vetar um som, acrescente-o em `- Não quer:`.
 6. Só então monte `sons` e `musica` no `edicao.json` com os arquivos de `escolha.json` (posições e volumes como abaixo).
@@ -38,6 +38,6 @@ A voz fica em primeiro plano e já chega tratada da fase 4 (`tratar_voz`). Se o 
 Loudness final (-14 LUFS, pico -1 dBTP) é feito na exportação.
 
 ## Tela final só com música
-O encerramento não leva **nenhum** áudio do vídeo original. Com `duracaoExtra` (fase 4/5) isso já sai certo. Se houver sobra de gravação sob a tela final, silencie o `cortado.mp4` a partir do fim da última palavra (`-af afade=t=out:st=<fim>:d=0.1`, vídeo em `-c:v copy`) e confira com `volumedetect` (≈ -91 dB).
+O encerramento não leva **nenhum** áudio do vídeo original. Com `duracaoExtra` (fase 4/5) isso já sai certo. Se houver sobra de gravação sob a tela final, silencie o **`cortado.sem-tratamento.mp4`** a partir do fim da última palavra (`-af afade=t=out:st=<fim>:d=0.1`, vídeo em `-c:v copy`), rode `tratar_voz` de novo com o mesmo `--nivel` (de `trabalho/audio/tratamento.json`) e confira o `cortado.mp4` com `volumedetect` (≈ -91 dB). Editar só o `cortado.mp4` faz o `tratar_voz` parar com erro na próxima vez, para não desfazer a edição.
 
 Pedidos de tirar um som específico ("tira o som dessa palavra") também valem como regra do cliente: registre em `padrao.md`.

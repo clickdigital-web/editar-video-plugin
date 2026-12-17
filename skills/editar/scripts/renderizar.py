@@ -38,6 +38,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from comum import garantir_utf8, info_midia, ler_json, pasta_ambiente, salvar_json, sistema  # noqa: E402
 import blocos  # noqa: E402
+from escolher_sons import conferir_escolha  # noqa: E402
 
 SFX_CDN = "https://remotion.media/{}.wav"  # nomes em kebab-case: https://www.remotion.dev/docs/sfx/ (ex.: whoosh, page-turn)
 
@@ -100,6 +101,8 @@ def main():
     video = trab / "cortado.mp4"
     info = info_midia(video)
     plano = ler_json(trab / "edicao.json") if (trab / "edicao.json").exists() else {}
+    if not a.preview and not a.estudio and (erro := conferir_escolha(vid, plano)):
+        sys.exit(f"ERRO: {erro}")  # fase 6: sem render final sem a escolha de sons do usuário
     marca = ler_json(marca_dir / "brand.json")
     if marca.get("logo"):
         marca["logo"] = copiar(marca_dir / marca["logo"], public, f"{prefixo}/marca")

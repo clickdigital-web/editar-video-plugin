@@ -1,5 +1,6 @@
 import hashlib
 import json
+import shutil
 import sys
 import tempfile
 import unittest
@@ -8,6 +9,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import isolamento  # noqa: E402,F401  (ambiente em pasta temporária, sem rede)
 
 from comum import info_midia, ler_json  # noqa: E402
 from midia import fala_sintetica, video_sem_audio  # noqa: E402
@@ -105,6 +107,35 @@ class TestPontaAPonta(unittest.TestCase):
         tratar(self.cortado, "forte")
         tratar(self.cortado, "desligado")
         self.assertEqual(_sha(self.cortado), h)
+
+    def test_editado_depois_do_tratamento_para(self):
+        # ex.: fase 6 silencia o fim do cortado.mp4 já tratado; tratar de novo a partir do backup apagaria a edição
+        tratar(self.cortado, "forte")
+        with open(self.cortado, "ab") as f:
+            f.write(b"\0")
+        with self.assertRaisesRegex(ValueError, "alterado depois do tratamento"):
+            tratar(self.cortado, "leve")
+
+    def test_fonte_atual_adota_video_novo(self):
+        tratar(self.cortado, "forte")
+        novo, _ = fala_sintetica(Path(self._tmp.name) / "novo.mp4", dur=6, ruido_amp=0.02)
+        shutil.copy2(novo, self.cortado)  # ex.: /legendar copiou outro vídeo para cortado.mp4
+        r = tratar(self.cortado, "forte", fonte_atual=True)
+        self.assertEqual(r["nivel"], "forte")
+        self.assertAlmostEqual(info_midia(self.trab / "cortado.sem-tratamento.mp4")["duracao"], 6, delta=0.1)
+
+    def test_desligado_apaga_antes_depois_antigo(self):
+        tratar(self.cortado, "forte")
+        tratar(self.cortado, "desligado")
+        self.assertFalse((self.trab / "audio" / "antes-depois.mp3").exists())
+
+    def test_baixa_deepfilter_quando_falta(self):
+        with mock.patch("tratar_voz.caminho_deepfilter", return_value=None), \
+             mock.patch("tratar_voz._TENTOU_BAIXAR", False), \
+             mock.patch("preparar.baixar_deepfilter") as baixar:
+            tratar(self.cortado)
+            tratar(self.cortado)
+        baixar.assert_called_once()  # só tenta uma vez por execução
 
     def test_sem_audio_pula(self):
         v = video_sem_audio(Path(self._tmp.name) / "v2" / "trabalho" / "cortado.mp4")

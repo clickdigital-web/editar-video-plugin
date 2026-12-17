@@ -10,6 +10,7 @@ Uso: python preparar.py [--modelo small] [--sem-modelo] [--hyperframes] [--atual
 from __future__ import annotations
 
 import argparse
+import hashlib
 import platform
 import stat
 import subprocess
@@ -59,6 +60,10 @@ DEEPFILTER_ALVOS = {("windows", "x86_64"): "x86_64-pc-windows-msvc.exe",
                     ("linux", "x86_64"): "x86_64-unknown-linux-musl", ("linux", "arm64"): "aarch64-unknown-linux-gnu"}
 
 
+# SHA-256 conferido do binário baixado (o GitHub não publica o hash desta versão). Sem hash conhecido, só avisa.
+DEEPFILTER_SHA256 = {"x86_64-pc-windows-msvc.exe": "75e11fa16445f560cb6b021521ddb89e89270d13b83089705d98776f58fd7915"}
+
+
 def url_deepfilter(so: str, maquina: str) -> str | None:
     arq = {"amd64": "x86_64", "x86_64": "x86_64", "arm64": "arm64", "aarch64": "arm64"}.get(maquina.lower())
     alvo = DEEPFILTER_ALVOS.get((so, arq))
@@ -77,14 +82,21 @@ def baixar_deepfilter():
         print(f"Aviso: DeepFilterNet sem binário para {sistema()}/{platform.machine()} (tratar_voz usa o ffmpeg).")
         return
     passo("Baixando DeepFilterNet (redução de ruído da voz, ~30 MB, só na primeira vez)")
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    temp = destino.with_suffix(".baixando")
     try:
-        destino.parent.mkdir(parents=True, exist_ok=True)
-        temp = destino.with_suffix(".baixando")
         urllib.request.urlretrieve(url, temp)
+        esperado = DEEPFILTER_SHA256.get(url.rsplit(f"{DEEPFILTER_VERSAO}-", 1)[-1])
+        if esperado and hashlib.sha256(temp.read_bytes()).hexdigest() != esperado:
+            raise ValueError("arquivo baixado não confere com o SHA-256 esperado")
+        if not esperado:
+            print("Aviso: sem SHA-256 de referência para este sistema; binário usado como veio do GitHub.")
         temp.chmod(temp.stat().st_mode | stat.S_IEXEC)
         temp.replace(destino)
     except Exception as e:  # noqa: BLE001 — opcional: nunca trava o preparo
         print(f"Aviso: DeepFilterNet não baixado ({e}); tratar_voz usa o filtro do ffmpeg.")
+    finally:
+        temp.unlink(missing_ok=True)
 
 
 def preparar_hyperframes():

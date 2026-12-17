@@ -17,7 +17,7 @@ Caminhos relativos são relativos à pasta vid-N (pai de trabalho/).
 Regras (método video-use): fades de áudio de 30 ms em cada corte; recodifica cada segmento com
 parâmetros idênticos e junta sem perdas. Saídas em trabalho/: cortado.mp4 (ou cortado_preview.mp4),
 cortado.palavras.json (palavras no novo tempo, para legendas) e cortado.mapa.json (onde cada corte caiu).
-Depois do corte final rode sempre `tratar_voz` (fase 4): este script apaga o tratamento do corte anterior.
+Com fala, depois do corte final rode sempre `tratar_voz` (fase 4); este script apaga o tratamento do corte anterior.
 """
 from __future__ import annotations
 

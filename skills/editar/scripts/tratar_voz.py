@@ -1,6 +1,6 @@
 """Tratamento da voz (roda sempre depois do cortar, fase 4): redução de ruído, presença e volume constante.
 
-Uso: python rodar.py tratar_voz <vid-N/trabalho/cortado.mp4> [--nivel auto|leve|forte|desligado]
+Uso: python rodar.py tratar_voz <vid-N/trabalho/cortado.mp4> [--nivel auto|leve|forte|desligado] [--fonte-atual]
 
 - Mede o ruído de fundo nas micro pausas (janelas de 50 ms) e decide a intensidade:
   auto = "forte" se o ruído passar de LIMIAR_FORTE_DB, senão "leve" (áudio limpo não é castigado).
@@ -8,12 +8,14 @@ Uso: python rodar.py tratar_voz <vid-N/trabalho/cortado.mp4> [--nivel auto|leve|
 - Depois: corte de graves (80 Hz), menos "embolado" (250 Hz), presença (4 kHz), de-esser, compressor leve e
   ganho fixo até -16 LUFS + limitador (sem AGC: as pausas não sobem). O loudness final (-14 LUFS) continua no exportar.
 - O original fica em trabalho/cortado.sem-tratamento.mp4 (é sempre a fonte: rodar de novo não trata em dobro).
+  Se o cortado.mp4 foi alterado depois do tratamento, o script para em vez de desfazer a alteração.
 - Gera trabalho/audio/antes-depois.mp3 (5 s antes + 5 s depois) e trabalho/audio/tratamento.json.
 O nível por cliente fica em <cliente>/marca/padrao.md › Áudio › "Tratamento da voz".
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -91,7 +93,22 @@ def caminho_deepfilter() -> Path | None:
     return Path(no_path) if no_path else None
 
 
+_TENTOU_BAIXAR = False
+
+
+def _baixar_deepfilter() -> None:
+    """Instalações anteriores à 1.1.0 não têm o binário: baixa uma vez, na primeira vez que precisa."""
+    global _TENTOU_BAIXAR
+    if _TENTOU_BAIXAR:
+        return
+    _TENTOU_BAIXAR = True
+    import preparar
+    preparar.baixar_deepfilter()
+
+
 def motor_disponivel() -> str:
+    if not caminho_deepfilter():
+        _baixar_deepfilter()
     if caminho_deepfilter():
         return "deepfilternet"
     if MODELO_RNNOISE.exists() and _tem_filtro("arnndn"):
@@ -139,14 +156,15 @@ def reduzir_ruido(wav_in: Path, wav_out: Path, nivel: str, motor: str, ruido_db:
                 raise FileNotFoundError("deep-filter não encontrado")
             args = [str(binario), "-D", "-o", saida]  # -D: compensa o atraso (mantém a sincronia labial)
             if nivel == "leve":
-                args += ["--atten-lim", "12"]
+                args += ["--atten-lim-db", "12"]
             rodar([*args, str(wav_in)], timeout=7200)
             shutil.move(str(Path(saida) / Path(wav_in).name), str(wav_out))
         return
     if motor == "arnndn":
         mix = 0.6 if nivel == "leve" else 1.0
         caminho = MODELO_RNNOISE.as_posix().replace(":", "\\:")  # C: no Windows precisa de escape
-        af = f"arnndn=m='{caminho}':mix={mix}"
+        # RNNoise atrasa 480 amostras (10 ms): descarta no início e completa no fim para manter a sincronia
+        af = f"arnndn=m='{caminho}':mix={mix},atrim=start_sample=480,asetpts=PTS-STARTPTS,apad=pad_len=480"
     elif motor == "afftdn":
         nf = max(-80.0, min(-20.0, ruido_db))
         af = f"afftdn=nr={8 if nivel == 'leve' else 14}:nf={nf:.0f}"
@@ -157,40 +175,71 @@ def reduzir_ruido(wav_in: Path, wav_out: Path, nivel: str, motor: str, ruido_db:
 
 
 def _janela_antes_depois(palavras: list[dict] | None, duracao: float) -> float:
-    """Início de 5 s com fala e ruído juntos (onde a diferença mais aparece)."""
+    """Início de 5 s em volta da maior pausa (fala + fundo, onde a diferença aparece); sem palavras, a 1/3 do vídeo."""
     gaps = _intervalos(palavras, duracao) if palavras else []
     ini = gaps[0][0] - 2.5 if gaps else duracao / 3
     return max(0.0, min(ini, duracao - 5))
 
 
-def tratar(video: Path, pedido: str = "auto") -> dict:
+def _sha256(arq: Path) -> str:
+    h = hashlib.sha256()
+    with open(arq, "rb") as f:
+        for bloco in iter(lambda: f.read(1 << 20), b""):
+            h.update(bloco)
+    return h.hexdigest()
+
+
+def _copiar_atomico(origem: Path, destino: Path) -> None:
+    temp = destino.with_name(f".{destino.name}.copiando")
+    shutil.copy2(origem, temp)
+    os.replace(temp, destino)
+
+
+def tratar(video: Path, pedido: str = "auto", fonte_atual: bool = False) -> dict:
+    """Trata a voz de `video` a partir do original guardado. `fonte_atual=True`: o `video` atual (sem tratamento,
+    ex.: substituído por outro) vira o novo original."""
     video = Path(video).resolve()
     trab = video.parent
     pasta_audio = trab / "audio"
     pasta_audio.mkdir(parents=True, exist_ok=True)
     original = trab / f"{video.stem}.sem-tratamento{video.suffix}"
     rel = {"pedido": pedido, "fonte": original.name}
+    relatorio = pasta_audio / "tratamento.json"
+    if original.exists() and video.exists():
+        anterior = json.loads(relatorio.read_text(encoding="utf-8")) if relatorio.exists() else {}
+        saida = anterior.get("saida_sha256")
+        if fonte_atual:
+            _copiar_atomico(video, original)
+        elif saida and saida != _sha256(video):
+            raise ValueError(
+                f"{video.name} foi alterado depois do tratamento (ex.: fim silenciado ou outro vídeo copiado). "
+                f"Tratar de novo a partir de {original.name} desfaria a alteração. Faça a alteração em "
+                f"{original.name} e rode de novo, ou use --fonte-atual se {video.name} é um vídeo novo sem tratamento.")
     if not info_midia(original if original.exists() else video)["tem_audio"]:
         rel.update(nivel="sem-audio", motor=None, ruido_db=None)
         salvar_json(pasta_audio / "tratamento.json", rel)
         print("Aviso: vídeo sem áudio — nada a tratar.")
         return rel
     if not original.exists():
-        shutil.copy2(video, original)
+        _copiar_atomico(video, original)
     pal_arq = trab / f"{video.stem}.palavras.json"
     palavras = json.loads(pal_arq.read_text(encoding="utf-8-sig")) if pal_arq.exists() else None
     ruido = medir_ruido(original, palavras)
     nivel = escolher_nivel(ruido, pedido)
     rel.update(nivel=nivel, ruido_db=ruido, motor=None)
     if nivel == "desligado":
-        shutil.copy2(original, video)
-        salvar_json(pasta_audio / "tratamento.json", rel)
+        _copiar_atomico(original, video)
+        (pasta_audio / "antes-depois.mp3").unlink(missing_ok=True)
+        rel["saida_sha256"] = _sha256(video)
+        salvar_json(relatorio, rel)
         return rel
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         bruto, limpo, polido, final = tmp / "voz.wav", tmp / "limpo.wav", tmp / "polido.wav", tmp / "final.wav"
-        rodar(["ffmpeg", "-y", "-v", "error", "-i", str(original), "-vn", "-ac", "1", "-ar", "48000",
-               "-c:a", "pcm_s16le", str(bruto)], timeout=3600)
+        # async=1 segue os tempos do arquivo: o cortado.mp4 é feito de trechos AAC e cada um traz amostras de
+        # "priming" que, emendadas, atrasariam a voz em relação à imagem (~200 ms num corte de 1 min).
+        rodar(["ffmpeg", "-y", "-v", "error", "-i", str(original), "-vn", "-ac", "1",
+               "-af", "aresample=48000:async=1:min_hard_comp=0.005:first_pts=0", "-c:a", "pcm_s16le", str(bruto)], timeout=3600)
         motor = motor_disponivel()
         for m in MOTORES[MOTORES.index(motor):]:
             try:
@@ -218,7 +267,8 @@ def tratar(video: Path, pedido: str = "auto") -> dict:
            f"[0:a]{fmt}[a];[1:a]{fmt}[b];[a][b]concat=n=2:v=0:a=1[s]", "-map", "[s]",
            "-c:a", "libmp3lame", "-b:a", "192k", str(pasta_audio / "antes-depois.mp3")], timeout=600)
     rel["antes_depois"] = "trabalho/audio/antes-depois.mp3"
-    salvar_json(pasta_audio / "tratamento.json", rel)
+    rel["saida_sha256"] = _sha256(video)
+    salvar_json(relatorio, rel)
     return rel
 
 
@@ -227,8 +277,14 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("video")
     ap.add_argument("--nivel", default="auto", choices=NIVEIS)
+    ap.add_argument("--fonte-atual", action="store_true",
+                    help="o vídeo atual (sem tratamento, ex.: substituído) vira o novo original")
     a = ap.parse_args()
-    print(json.dumps(tratar(Path(a.video), a.nivel), ensure_ascii=False, indent=1))
+    try:
+        rel = tratar(Path(a.video), a.nivel, a.fonte_atual)
+    except ValueError as e:
+        sys.exit(f"ERRO: {e}")
+    print(json.dumps(rel, ensure_ascii=False, indent=1))
 
 
 if __name__ == "__main__":

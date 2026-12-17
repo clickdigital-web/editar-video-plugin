@@ -12,6 +12,7 @@ Relatório: <video>.conferencia.json. Quem julga as imagens é o Claude (olhando
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import subprocess
 import sys
@@ -22,10 +23,13 @@ from comum import garantir_utf8, info_midia, ler_json, rodar, salvar_json  # noq
 
 
 def aviso_tratamento(v: Path) -> str | None:
-    """Se o vídeo está dentro de vid-N/trabalho/, a voz precisa ter passado pelo tratar_voz (fase 4)."""
+    """Vídeo com fala dentro de vid-N/trabalho/: a voz precisa ter passado pelo tratar_voz (fase 4)."""
     trab = next((p for p in (Path(v).parent, *Path(v).parents) if p.name == "trabalho"), None)
     if trab is None or (trab / "audio" / "tratamento.json").exists():
         return None
+    pal = trab / "cortado.palavras.json"
+    if not pal.exists() or not json.loads(pal.read_text(encoding="utf-8-sig") or "[]"):
+        return None  # montagem sem fala: não há voz para tratar
     return "Voz sem tratamento — rode tratar_voz em trabalho/cortado.mp4 e renderize de novo"
 
 

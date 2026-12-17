@@ -22,6 +22,7 @@ Todo corte vira `vid-N/trabalho/edl.json` (formato no topo de `scripts/cortar.py
 2. Escolha os melhores trechos e a ordem segundo briefing + receita.
 3. Com música: `ritmo <musica>` → BPM e batidas; alinhe os cortes às batidas (a cada 1, 2 ou 4 batidas, conforme o ritmo da receita).
 4. Proponha o plano. **Espere o OK.** Monte `edl.json` e corte.
+5. **Sem `tratar_voz`:** não há voz; o tratamento é para fala e estragaria ambiente e música do material.
 
 ## Misto
 A fala é a espinha (trilha principal no `edl.json`). B-roll entra na fase 5 como `{"tipo":"insert"}` sobre a fala — sugira onde: cortes visíveis (jump cuts), menção a produto/lugar, planos longos demais.
