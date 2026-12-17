@@ -27,6 +27,7 @@ Atualizado em: AAAA-MM-DD (vid-N)
 ## Áudio
 - Sons usados e onde; sons que o cliente **não** quer.
 - Música: clima, fonte, volume sob a fala.
+- Tratamento da voz: auto (auto | leve | forte | desligado)
 
 ## Não fazer (correções do usuário)
 - AAAA-MM-DD — …

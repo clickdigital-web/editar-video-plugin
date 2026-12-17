@@ -16,7 +16,7 @@ Todas as skills do plugin (`editar`, `marca`, `legendar`, `cortar`) leem este ar
   `python "${CLAUDE_SKILL_DIR}/scripts/diagnostico.py"` · `python "${CLAUDE_SKILL_DIR}/scripts/preparar.py"` · `python "${CLAUDE_SKILL_DIR}/scripts/preparar_remotion.py"`
 - Todos os outros passam pelo lançador, que usa o Python do ambiente isolado (e o cria se faltar):
   `python "${CLAUDE_SKILL_DIR}/scripts/rodar.py" <script> [args]`
-  Scripts: `kit_marca`, `inventario`, `transcrever`, `folha_quadros`, `ritmo`, `baixar_referencia`, `prancha_marca`, `cortar`, `recortar_trechos`, `buscar_sons`, `renderizar`, `conferir`, `exportar`. Cada um explica o uso com `--help`.
+  Scripts: `kit_marca`, `inventario`, `transcrever`, `folha_quadros`, `ritmo`, `baixar_referencia`, `prancha_marca`, `cortar`, `tratar_voz`, `recortar_trechos`, `buscar_sons`, `escolher_sons`, `renderizar`, `conferir`, `exportar`. Cada um explica o uso com `--help`.
 - Comandos longos (transcrição, render) rodam em segundo plano.
 
 ## Regras que valem em todas as fases

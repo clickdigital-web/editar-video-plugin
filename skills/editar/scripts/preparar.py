@@ -3,12 +3,17 @@
 Uso: python preparar.py [--modelo small] [--sem-modelo] [--hyperframes] [--atualizar]
 - cria <trabalho>/.editar-video/venv e instala requirements.txt (faster-whisper, yt-dlp, numpy, Pillow, requests)
 - baixa o modelo do Whisper para <trabalho>/.editar-video/modelos
+- baixa o DeepFilterNet (binário avulso, sem Python/torch) para <trabalho>/.editar-video/bin — redução de ruído
+  do tratar_voz; se falhar, o tratar_voz usa o filtro do ffmpeg
 - --hyperframes: instala a CLI do HyperFrames localmente em <trabalho>/.editar-video/node
 """
 from __future__ import annotations
 
 import argparse
+import platform
+import stat
 import subprocess
+import urllib.request
 import sys
 import venv
 from pathlib import Path
@@ -48,6 +53,40 @@ def baixar_modelo(py: Path, modelo: str):
     run([str(py), "-c", codigo, modelo, str(destino)])
 
 
+DEEPFILTER_VERSAO = "0.5.6"
+DEEPFILTER_ALVOS = {("windows", "x86_64"): "x86_64-pc-windows-msvc.exe",
+                    ("macos", "arm64"): "aarch64-apple-darwin", ("macos", "x86_64"): "x86_64-apple-darwin",
+                    ("linux", "x86_64"): "x86_64-unknown-linux-musl", ("linux", "arm64"): "aarch64-unknown-linux-gnu"}
+
+
+def url_deepfilter(so: str, maquina: str) -> str | None:
+    arq = {"amd64": "x86_64", "x86_64": "x86_64", "arm64": "arm64", "aarch64": "arm64"}.get(maquina.lower())
+    alvo = DEEPFILTER_ALVOS.get((so, arq))
+    if not alvo:
+        return None
+    return (f"https://github.com/Rikorose/DeepFilterNet/releases/download/v{DEEPFILTER_VERSAO}/"
+            f"deep-filter-{DEEPFILTER_VERSAO}-{alvo}")
+
+
+def baixar_deepfilter():
+    destino = pasta_ambiente() / "bin" / ("deep-filter.exe" if sistema() == "windows" else "deep-filter")
+    if destino.exists():
+        return
+    url = url_deepfilter(sistema(), platform.machine())
+    if not url:
+        print(f"Aviso: DeepFilterNet sem binário para {sistema()}/{platform.machine()} (tratar_voz usa o ffmpeg).")
+        return
+    passo("Baixando DeepFilterNet (redução de ruído da voz, ~30 MB, só na primeira vez)")
+    try:
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        temp = destino.with_suffix(".baixando")
+        urllib.request.urlretrieve(url, temp)
+        temp.chmod(temp.stat().st_mode | stat.S_IEXEC)
+        temp.replace(destino)
+    except Exception as e:  # noqa: BLE001 — opcional: nunca trava o preparo
+        print(f"Aviso: DeepFilterNet não baixado ({e}); tratar_voz usa o filtro do ffmpeg.")
+
+
 def preparar_hyperframes():
     if not achar("npm"):
         print("!! npm ausente: instale o Node 22+ primeiro (veja diagnostico.py)")
@@ -72,6 +111,7 @@ def main():
     py = preparar_python(a.atualizar)
     if not a.sem_modelo:
         baixar_modelo(py, a.modelo)
+    baixar_deepfilter()
     if a.hyperframes:
         preparar_hyperframes()
     passo("Pronto. Rode diagnostico.py para conferir.")

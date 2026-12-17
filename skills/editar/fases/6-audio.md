@@ -16,7 +16,7 @@ Uso típico: whoosh/whip em transições e inserts, pop/click em textos que entr
 - `{"musica":{"arquivo":"trabalho/musica/x.mp3","volume":0.35,"volumeSobFala":0.08,"inicioFonte":0}}` — o modelo abaixa a música sozinho durante a fala (ducking pelos intervalos da transcrição).
 
 ## Voz
-A voz original fica em primeiro plano. Se estiver com ruído/eco forte, avise; filtros simples do ffmpeg (`afftdn`, `highpass=f=80`) podem ser aplicados no `cortado.mp4` antes do render, com aprovação.
+A voz fica em primeiro plano e já chega tratada da fase 4 (`tratar_voz`). Se o usuário achar o tratamento forte ou fraco, rode `tratar_voz vid-N/trabalho/cortado.mp4 --nivel leve|forte|desligado` e registre o nível em `padrao.md` › Áudio. Eco forte de sala não sai com o tratamento: avise.
 
 Loudness final (-14 LUFS, pico -1 dBTP) é feito na exportação.
 

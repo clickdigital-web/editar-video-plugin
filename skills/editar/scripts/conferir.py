@@ -6,6 +6,7 @@ Gera:
   - folha geral do vídeo (legendas dentro da área segura? cores da marca?)
   - loudness integrado (LUFS), pico verdadeiro e faixa de loudness via ebur128
   - checagem de formato (resolução, fps, duração, codecs)
+  - voz tratada (trabalho/audio/tratamento.json do tratar_voz)
 Relatório: <video>.conferencia.json. Quem julga as imagens é o Claude (olhando as folhas).
 """
 from __future__ import annotations
@@ -18,6 +19,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from comum import garantir_utf8, info_midia, ler_json, rodar, salvar_json  # noqa: E402
+
+
+def aviso_tratamento(v: Path) -> str | None:
+    """Se o vídeo está dentro de vid-N/trabalho/, a voz precisa ter passado pelo tratar_voz (fase 4)."""
+    trab = next((p for p in (Path(v).parent, *Path(v).parents) if p.name == "trabalho"), None)
+    if trab is None or (trab / "audio" / "tratamento.json").exists():
+        return None
+    return "Voz sem tratamento — rode tratar_voz em trabalho/cortado.mp4 e renderize de novo"
 
 
 def loudness(v: Path) -> dict:
@@ -65,6 +74,8 @@ def main():
     rel["folha_geral"] = str(pasta / "geral.jpg")
 
     if info["tem_audio"]:
+        if aviso := aviso_tratamento(v):
+            rel["problemas"].append(aviso)
         lu = loudness(v)
         rel["loudness"] = lu
         if lu["lufs_integrado"] is not None and abs(lu["lufs_integrado"] - a.alvo_lufs) > 1.0:

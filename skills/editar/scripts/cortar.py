@@ -17,6 +17,7 @@ Caminhos relativos são relativos à pasta vid-N (pai de trabalho/).
 Regras (método video-use): fades de áudio de 30 ms em cada corte; recodifica cada segmento com
 parâmetros idênticos e junta sem perdas. Saídas em trabalho/: cortado.mp4 (ou cortado_preview.mp4),
 cortado.palavras.json (palavras no novo tempo, para legendas) e cortado.mapa.json (onde cada corte caiu).
+Depois do corte final rode sempre `tratar_voz` (fase 4): este script apaga o tratamento do corte anterior.
 """
 from __future__ import annotations
 
@@ -41,6 +42,12 @@ def filtro_video(fmt: dict, preview: bool) -> str:
     else:
         esc = f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h}"
     return f"{esc},setsar=1,fps={fps},format=yuv420p"
+
+
+def limpar_tratamento_antigo(trabalho: Path) -> None:
+    """Corte novo = voz nova: o original guardado pelo tratar_voz e o relatório antigo deixam de valer."""
+    for f in (trabalho / "cortado.sem-tratamento.mp4", trabalho / "audio" / "tratamento.json"):
+        f.unlink(missing_ok=True)
 
 
 def main():
@@ -95,6 +102,8 @@ def main():
         nome = "cortado_preview.mp4" if a.preview else "cortado.mp4"
         rodar(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lista), "-c", "copy",
                "-movflags", "+faststart", str(trabalho / nome)], timeout=3600)
+    if not a.preview:
+        limpar_tratamento_antigo(trabalho)
     salvar_json(trabalho / "cortado.palavras.json", palavras_out)
     salvar_json(trabalho / "cortado.mapa.json", {"duracao": round(t_novo, 3), "cortes": [m["novo_inicio"] for m in mapa[1:]],
                                                   "segmentos": mapa})

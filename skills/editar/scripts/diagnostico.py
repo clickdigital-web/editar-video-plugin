@@ -113,6 +113,12 @@ def diagnosticar(rapido=False) -> dict:
     itens.append(item("modelo whisper", bool(modelos), ", ".join(sorted({m.name for m in modelos})) or "nenhum baixado",
                       'python "<SCRIPTS>/preparar.py" --modelo small', impede="transcrição (baixa na 1ª vez, ~500 MB)"))
 
+    df = amb / "bin" / ("deep-filter.exe" if SO == "windows" else "deep-filter")
+    itens.append(item("deepfilternet", df.exists() or bool(achar("deep-filter")),
+                      "redução de ruído da voz (sem ele o tratar_voz usa o filtro do ffmpeg)",
+                      'python "<SCRIPTS>/preparar.py" --sem-modelo', impede="melhor qualidade na limpeza da voz",
+                      opcional=True))
+
     # Remotion (projeto base) e HyperFrames (CLI)
     rem = amb / "remotion"
     itens.append(item("projeto remotion", (rem / "node_modules" / "remotion").exists(), str(rem),
