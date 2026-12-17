@@ -1,5 +1,7 @@
 # Fase 7 — Render e autoconferência
 
+Só renderize com `trabalho/sons/escolha.json` do vídeo atual (escolha do usuário na fase 6).
+
 1. Prévia: `renderizar vid-N --marca <cliente>/marca --preview` (segundo plano). Mostre ao usuário o caminho do `render_preview.mp4` + a folha geral e **peça OK** (ou ajustes).
 2. Final: `renderizar vid-N --marca <cliente>/marca` → `trabalho/render.mp4`.
 3. Conferência: `conferir vid-N/trabalho/render.mp4` → olhe `trabalho/conferencia/cortes.jpg` e `geral.jpg` e leia o relatório:

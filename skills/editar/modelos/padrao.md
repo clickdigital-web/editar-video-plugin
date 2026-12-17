@@ -25,7 +25,10 @@ Atualizado em: AAAA-MM-DD (vid-N)
 - Estilo, palavras por página, o que sai da legenda (palavras já mostradas em destaque gráfico), quando esconder.
 
 ## Áudio
-- Sons usados e onde; sons que o cliente **não** quer.
+- Sons usados e onde.
+> `Usados` é preenchido pelo `escolher_sons`; em `Não quer`, arquivos vetados separados por vírgula.
+- Usados:
+- Não quer:
 - Música: clima, fonte, volume sob a fala.
 - Tratamento da voz: auto (auto | leve | forte | desligado)
 

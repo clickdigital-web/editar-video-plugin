@@ -16,9 +16,9 @@ Você conduz a edição inteira, em fases, sempre nesta ordem. Cada fase tem um 
 | 1 Briefing | `1-briefing.md` | `vid-N/projeto.md` | — |
 | 2 Identidade visual | `2-marca.md` | `<cliente>/marca/brand.json` + prancha + `marca.md` | **paleta e fontes** |
 | 3 Referências | `3-referencias.md` | `vid-N/receita.md` + rascunho de `<cliente>/marca/padrao.md` | **receita e efeitos** |
-| 4 Corte | `4-corte.md` | `trabalho/edl.json` → `cortado.mp4` | **plano de cortes** |
+| 4 Corte | `4-corte.md` | `trabalho/edl.json` → `cortado.mp4` com voz tratada | **plano de cortes** |
 | 5 Motion e legendas | `5-motion.md` | `trabalho/edicao.json` | — (vê na prévia) |
-| 6 Áudio | `6-audio.md` | sons/música + `creditos.md` | — (vê na prévia) |
+| 6 Áudio | `6-audio.md` | escolha de sons + `creditos.md` | **trilha e efeitos** (ouvindo as opções) |
 | 7 Render e conferência | `7-render.md` | `render.mp4` conferido | **prévia** |
 | 8 Exportação | `8-exportacao.md` | `exportacao/final.mp4` + `padrao.md`/`padrao-geral.md` atualizados | — |
 

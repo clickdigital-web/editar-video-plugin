@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.1.0 — 2026-12-17
+
+**Voz tratada em todo vídeo**
+- Novo script `tratar_voz`, que roda sempre depois do corte (`/editar` e `/cortar`): mede o ruído de fundo nas micro pausas e escolhe a intensidade (`leve` em áudio limpo, `forte` em áudio com ruído), limpa o ruído, corta graves abaixo de 80 Hz, tira o "embolado", dá presença à voz, suaviza os "s", aplica compressor leve e ganho fixo até -16 LUFS (sem subir o ruído nas pausas).
+- Redução de ruído com DeepFilterNet3 (binário avulso que o `preparar` baixa, sem Python/torch); sem ele, filtro RNNoise do ffmpeg com modelo embutido (`modelos/rnnoise/`) e, por último, `afftdn`.
+- Original guardado em `cortado.sem-tratamento.mp4` (rodar de novo não trata em dobro), `trabalho/audio/antes-depois.mp3` para ouvir e `tratamento.json`. Nível por cliente em `padrao.md` › Áudio (`auto | leve | forte | desligado`).
+- `cortar` apaga o tratamento do corte anterior; `conferir` avisa quando a voz não foi tratada; `diagnostico` mostra o DeepFilterNet.
+
+**Trilha e efeitos escolhidos pelo usuário, em todo vídeo**
+- Novo script `escolher_sons`: página com 3–4 trilhas (puras e sob 15 s da fala real, no volume final) e 2–3 opções por tipo de efeito, com licença, BPM e selos "usado antes" / "o cliente não quer". Resumo da escolha pronto para copiar.
+- `--registrar "Trilha 2, Whoosh B"` grava `escolha.json`, os créditos, a decisão no `projeto.md` e os arquivos em `padrao.md` › Áudio › `Usados`.
+- A fase 6 passa a exigir a escolha antes do render; pedidos parciais de som também passam pela página.
+- Testes automatizados em `skills/editar/testes/` (`python -m unittest discover -s skills/editar/testes`).
+
 ## 1.0.0 — 2026-12-15
 Primeira versão estável. Substitui todas as versões anteriores.
 

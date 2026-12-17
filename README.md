@@ -25,9 +25,9 @@ Não precisa decorar: pedindo em palavras ("legenda esse vídeo", "importa o kit
 | 1. Briefing | Olha o material, pergunta só o que falta (formato, duração, objetivo, CTA) | — |
 | 2. Identidade visual | Lê cores e fontes reais do site, analisa o Instagram, monta o `brand.json` e uma prancha | ✅ paleta e fontes |
 | 3. Referências | Baixa referências por link, mede ritmo, energia e batida, **pesquisa efeitos** e propõe versões na marca | ✅ receita |
-| 4. Corte | **Fala:** transcrição palavra a palavra, tira vícios, repetições e silêncios. **Montagem:** escolhe planos e corta na batida | ✅ plano de cortes |
+| 4. Corte | **Fala:** transcrição palavra a palavra, tira vícios, repetições e silêncios. **Montagem:** escolhe planos e corta na batida. Depois, **trata a voz** sempre: tira ruído, dá presença, deixa o volume constante (com antes e depois para ouvir) | ✅ plano de cortes |
 | 5. Motion e legendas | Legendas por palavra, títulos, chamadas, logo, zoom, b-roll; peças prontas do HyperFrames | (na prévia) |
-| 6. Áudio | Efeitos sonoros e música com licença e créditos; música abaixa sozinha na fala | (na prévia) |
+| 6. Áudio | Página com 3–4 trilhas (puras e sob a fala real) e opções de efeitos: **o usuário escolhe ouvindo**; licença e créditos automáticos; música abaixa sozinha na fala | ✅ trilha e efeitos |
 | 7. Render e conferência | Prévia, render final, checagem de cada corte, legendas, cores e volume (até 3 rodadas) | ✅ prévia |
 | 8. Exportação | MP4 a -14 LUFS, `.srt`, créditos e **padrão do cliente atualizado** | — |
 
@@ -129,9 +129,11 @@ As chaves vão no `.env` da pasta de trabalho (modelo em [.env.example](.env.exa
   - `inventario`, `transcrever`, `folha_quadros`, `ritmo`, `baixar_referencia`: análise.
   - `prancha_marca`, `kit_marca`: marca e kit compartilhável.
   - `cortar`: aplica o `edl.json`.
+  - `tratar_voz`: tratamento da voz depois do corte (DeepFilterNet, ou o filtro RNNoise do ffmpeg com o modelo em `modelos/rnnoise/`).
   - `recortar_trechos`: recorte de fundo só nos trechos que usam a pessoa recortada.
   - `renderizar`: monta as props e renderiza no Remotion em blocos com cache (`blocos.py`): num ajuste, só os trechos afetados são renderizados de novo.
   - `buscar_sons`: Freesound.
+  - `escolher_sons`: página para o usuário ouvir e escolher trilha e efeitos, e registro da escolha.
   - `conferir`, `exportar`: conferência e exportação.
 - `skills/editar/modelos/`: `brand.json`, `projeto.md`, `receita.md`, o extrator de marca para o navegador e o projeto-modelo do Remotion (composição `Edicao`, legendas, elementos e pasta `efeitos/` para efeitos personalizados).
 

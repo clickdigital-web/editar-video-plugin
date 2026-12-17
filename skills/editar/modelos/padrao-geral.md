@@ -23,6 +23,7 @@
 - Efeitos sonoros discretos (pop nas palavras gigantes, whoosh nas trocas, impacto no carimbo, chime no encerramento); tire qualquer um que o usuário pedir.
 - **Tela final só com música**: sem nenhum áudio do vídeo original no encerramento (use `duracaoExtra` no `edicao.json` em vez de deixar sobra de gravação).
 - Música sob a fala (ducking automático), sobe no encerramento. Exportação a -14 LUFS.
+- Voz sempre tratada (`tratar_voz`: ruído, presença, volume constante). Trilha e efeitos escolhidos pelo usuário, ouvindo as opções, em todo vídeo.
 
 ## Corte
 - Antes de fechar o plano, confira **pela energia do áudio** o fim das palavras nas bordas dos cortes: o Whisper às vezes marca o fim cedo e o corte come a última sílaba.
