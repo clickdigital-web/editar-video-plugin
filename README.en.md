@@ -42,6 +42,27 @@ All skills share one rule set (`skills/editar/regras.md`).
 7. Preview, render and self-check of cuts, captions, colors and loudness (approval).
 8. Export: -14 LUFS MP4, `.srt` and credits.
 
+## Automatic updates (recommended)
+Claude Code keeps auto-update **off** for third-party marketplaces, and the marketplace cannot turn it on for you. Turn it on once: ask Claude to do it, use `/plugin` → **Marketplaces** → `click-video` in the terminal, or set `"autoUpdate": true` next to `source` in `~/.claude/settings.json` (merge it with what is already there):
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "click-video": {
+      "source": { "source": "github", "repo": "clickdigitalmkt/editar-video-plugin" },
+      "autoUpdate": true
+    }
+  }
+}
+```
+
+You can also add this block before installing, then run the usual `marketplace add` and `install` commands. To update by hand, run these in order and start a new session:
+
+```
+claude plugin marketplace update click-video
+claude plugin update editar-video@click-video
+```
+
 ## Requirements and costs
 Claude Code (desktop app recommended) on Windows, macOS or Linux. Python, Node 22+ and ffmpeg are installed automatically if missing.
 

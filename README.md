@@ -60,6 +60,36 @@ claude plugin install editar-video@click-video
 
 Depois rode `/reload-plugins`, ou reinicie o Claude Code.
 
+### Ligue a atualização automática (recomendado)
+
+O Claude Code deixa a atualização automática **desligada** em marketplaces de terceiros, e o marketplace não consegue ligar isso por você. Sem ela, o plugin fica na versão instalada e nenhum aviso aparece quando sai uma nova. Ligue uma vez, de um destes jeitos:
+
+- **Pedindo ao Claude:** "liga a atualização automática do marketplace click-video no meu `~/.claude/settings.json`".
+- **No terminal do Claude Code:** `/plugin` → **Marketplaces** → `click-video` → ligue a atualização automática (auto-update).
+- **No arquivo `~/.claude/settings.json`**, com `"autoUpdate": true` ao lado de `source` (se o arquivo já tiver outros itens, junte em vez de substituir):
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "click-video": {
+      "source": { "source": "github", "repo": "clickdigitalmkt/editar-video-plugin" },
+      "autoUpdate": true
+    }
+  }
+}
+```
+
+Esse bloco também pode ser colado **antes** da instalação. Depois rode os dois comandos de instalação acima, e o plugin já começa com a atualização automática ligada.
+
+### Atualizar na mão
+
+```
+claude plugin marketplace update click-video
+claude plugin update editar-video@click-video
+```
+
+Rode nessa ordem: o primeiro comando busca a lista de versões, o segundo atualiza o plugin. Depois abra uma sessão nova. Se reinstalar e a versão continuar antiga, faltou o primeiro comando.
+
 ## Primeiro uso
 
 1. Crie uma pasta de trabalho, por exemplo `Documentos/videos`, e abra o Claude Code nela.
