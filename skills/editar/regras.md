@@ -16,7 +16,7 @@ Todas as skills do plugin (`editar`, `marca`, `legendar`, `cortar`) leem este ar
   `python "${CLAUDE_SKILL_DIR}/scripts/diagnostico.py"` · `python "${CLAUDE_SKILL_DIR}/scripts/preparar.py"` · `python "${CLAUDE_SKILL_DIR}/scripts/preparar_remotion.py"`
 - Todos os outros passam pelo lançador, que usa o Python do ambiente isolado (e o cria se faltar):
   `python "${CLAUDE_SKILL_DIR}/scripts/rodar.py" <script> [args]`
-  Scripts: `kit_marca`, `inventario`, `transcrever`, `folha_quadros`, `ritmo`, `baixar_referencia`, `buscar_referencias`, `prancha_marca`, `cortar`, `tratar_voz`, `recortar_trechos`, `buscar_sons`, `escolher_sons`, `renderizar`, `conferir`, `exportar`. Cada um explica o uso com `--help`.
+  Scripts: `kit_marca`, `inventario`, `transcrever`, `folha_quadros`, `ritmo`, `baixar_referencia`, `buscar_referencias`, `variar_estilo`, `prancha_marca`, `cortar`, `tratar_voz`, `recortar_trechos`, `buscar_sons`, `escolher_sons`, `renderizar`, `conferir`, `exportar`. Cada um explica o uso com `--help`.
 - Comandos longos (transcrição, render) rodam em segundo plano.
 
 ## Regras que valem em todas as fases
@@ -34,6 +34,8 @@ Todas as skills do plugin (`editar`, `marca`, `legendar`, `cortar`) leem este ar
    - **Se faltar:** crie assim que a informação for aprovada — identidade no fim da fase 2, rascunho do `padrao.md` no fim da fase 3 (receita aprovada) — e **finalize obrigatoriamente na fase 8**. A entrega não está concluída sem esses arquivos atualizados.
    - **Correção do usuário = regra nova.** Quando o usuário corrigir algo ("não cobre o rosto", "essa cor não é da marca"), registre na hora: se vale para qualquer vídeo, em `padrao-geral.md`; se é do cliente, em `padrao.md`. Nunca deixe uma correção só na conversa.
    - Quando o usuário aprovar um vídeo como referência ("esse é o padrão"), registre em `padrao.md` (e em `padrao-geral.md` se ele disser que vale para todos) o caminho do vídeo, da receita e do gerador de tempos dele.
+
+10. **Identidade fixa, estilo variado.** A identidade se repete em todo vídeo; o estilo de edição não. Vídeos do mesmo cliente não podem sair do mesmo molde: cada `receita.md` tem a **Assinatura de estilo** (gancho, estrutura, ritmo, legenda, transições, efeitos, b-roll, trilha, sons) e o `variar_estilo` compara com os últimos vídeos (fase 3) — gancho e estrutura diferentes do anterior, trilha diferente dos últimos 3, no máximo metade dos eixos iguais ao anterior. O que foi aprovado vira **Repertório** em `padrao.md` (opções para alternar), não regra. Repetir só quando o usuário pedir, registrado em `projeto.md`. Vale também para `/cortar` e `/legendar` quando eles escolhem estilo (ex.: animação da legenda).
 
 ## Base do cliente ao iniciar (toda skill)
 

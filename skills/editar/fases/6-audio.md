@@ -4,7 +4,7 @@ Tudo entra no `edicao.json` (`sons`, `musica`) e toda origem/licença vai para `
 
 ## Escolha do usuário — obrigatória, em todo vídeo
 O usuário escolhe a trilha e os efeitos **ouvindo**; você não decide sozinho e **não renderiza sem a escolha**.
-1. **Candidatos.** Com as fontes abaixo, separe **3–4 trilhas** no clima e BPM da receita (meça `inicioFonte` para não abrir no silêncio) e **2–3 opções por tipo de efeito** que a edição usa (ex.: Whoosh nas transições, Pop nos textos, Impacto no gancho). Leia `padrao.md` › Áudio: o que está em `- Não quer:` não entra; o que está em `- Usados:` pode voltar (aparece marcado). Baixe tudo para `vid-N/trabalho/musica/` e `vid-N/trabalho/sons/`.
+1. **Candidatos.** Com as fontes abaixo, separe **3–4 trilhas** no clima e BPM da receita (meça `inicioFonte` para não abrir no silêncio) e **2–3 opções por tipo de efeito** que a edição usa (ex.: Whoosh nas transições, Pop nos textos, Impacto no gancho). Leia `padrao.md` › Áudio: o que está em `- Não quer:` não entra; o que está em `- Usados:` pode voltar (aparece marcado), mas **a trilha dos últimos 3 vídeos e o conjunto de efeitos do vídeo anterior não se repetem** (regra 10; veja `variar_estilo <cliente> --atual vid-N`, eixos trilha e sons). Prefira clima/BPM diferentes do último vídeo. Baixe tudo para `vid-N/trabalho/musica/` e `vid-N/trabalho/sons/`.
 2. **`trabalho/sons/candidatos.json`** — licença obrigatória em cada item:
    ```json
    {"trilhas": [{"arquivo": "trabalho/musica/a.mp3", "nome": "Upbeat Corporate", "licenca": "Pixabay Content License",
@@ -14,7 +14,7 @@ O usuário escolhe a trilha e os efeitos **ouvindo**; você não decide sozinho 
    ```
 3. **Página:** `escolher_sons vid-N` gera `trabalho/sons/escolha.html` (cada trilha pura e **sob 15 s da fala real** no volume em que vai ficar; efeitos com player; selos "usado antes"/"o cliente não quer"). Sirva a pasta em segundo plano — `python -m http.server 8765 --bind 127.0.0.1 --directory vid-N/trabalho/sons` (porta ocupada → use outra) — e abra `http://127.0.0.1:<porta>/escolha.html` no painel do navegador; confira que o título da página nomeia o cliente e o vídeo certos (aberta como arquivo, o painel desliga o resumo e o botão Copiar). Pare o servidor depois da escolha.
 4. **Pergunte** qual trilha e quais efeitos. Vale o resumo copiado da página ou texto livre ("trilha 2, whoosh b", "sem trilha"). "Quero algo mais animado/calmo" → volte ao passo 1 com o novo clima.
-5. **Registre:** `escolher_sons vid-N --registrar "<resposta>"` → `trabalho/sons/escolha.json`, créditos em `creditos.md`, linha em `projeto.md` e os arquivos em `padrao.md` › Áudio › `- Usados:`. Se o usuário vetar um som, acrescente-o em `- Não quer:`.
+5. **Registre:** `escolher_sons vid-N --registrar "<resposta>"` → `trabalho/sons/escolha.json`, créditos em `creditos.md`, linha em `projeto.md` e os arquivos em `padrao.md` › Áudio › `- Usados:`. Se o usuário vetar um som, acrescente-o em `- Não quer:`. Atualize `trilha` e `sons` na Assinatura de estilo de `receita.md` com o que foi escolhido.
 6. Só então monte `sons` e `musica` no `edicao.json` com os arquivos de `escolha.json` (posições e volumes como abaixo).
 
 Pedidos parciais de som ("só troca a música") também passam pela página.

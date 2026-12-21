@@ -35,7 +35,7 @@ All skills share one rule set (`skills/editar/regras.md`).
 0. Environment check and auto-install: Node, ffmpeg, Python, Whisper, yt-dlp, Remotion, HyperFrames.
 1. Brief.
 2. Brand identity → `<client>/marca/brand.json` and a brand board (approval). Every client also gets a mandatory `marca.md` + `padrao.md` (approved editing standard), and the workspace a `padrao-geral.md` and `CLAUDE.md`, finalized at export so later sessions reuse them.
-3. References: download (TikTok, YouTube and Meta Ad Library, no login), self-sourced references for the client's niche, rhythm, energy and beat analysis, effect research (approval).
+3. References: download (TikTok, YouTube and Meta Ad Library, no login), self-sourced references for the client's niche, style variation across the client's videos, rhythm, energy and beat analysis, effect research (approval).
 4. Cut. Speech mode uses word-level transcription; montage mode uses shots and beats (approval). The voice is then always cleaned up: noise reduction (DeepFilterNet or ffmpeg RNNoise), presence EQ, de-essing and steady level, with a before/after clip.
 5. Motion and captions. Remotion composes the video; HyperFrames registry blocks are used when available.
 6. Audio: a page with 3–4 music tracks (alone and under the real speech) and SFX options; the user picks by listening, every video. Licenses go to a credits file; music ducks under speech automatically (approval).

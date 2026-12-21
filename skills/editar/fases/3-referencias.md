@@ -2,8 +2,10 @@
 
 Resultado: `vid-N/receita.md` (modelo em `${CLAUDE_SKILL_DIR}/modelos/receita.md`), aprovada pelo usuário.
 
-## 3.0 Padrão do cliente primeiro
-Se `<cliente>/marca/padrao.md` existe, a receita **parte dele** (estrutura, efeitos, posições, sons, CTA) e as referências novas só acrescentam. Se não existe, a receita aprovada nesta fase vira o rascunho dele (3.5).
+## 3.0 Padrão do cliente e variação (regras 9 e 10)
+Se `<cliente>/marca/padrao.md` existe, a parte **Fixo** vale sempre (identidade, legenda base, posições, CTA, tom, "não fazer"). O estilo de edição **não** é copiado do último vídeo: rode
+`python "${CLAUDE_SKILL_DIR}/scripts/rodar.py" variar_estilo <cliente> --atual vid-N`
+e veja o que os últimos vídeos usaram em cada eixo (gancho, estrutura, ritmo, legenda, transições, efeitos, b-roll, trilha, sons) e o que ainda não foi usado. Monte este vídeo combinando o **Repertório** do cliente com o que as referências novas (3.1–3.2) trouxerem, de forma que fique visivelmente diferente do anterior. Busque referências com estilo diferente do último vídeo. Se não existe `padrao.md`, a receita aprovada nesta fase vira o rascunho dele (3.5).
 
 ## 3.1 Referências do usuário
 - Arquivos em `vid-N/referencias/`: use direto.
@@ -36,11 +38,11 @@ Para cada efeito que o usuário pediu — e para 2–3 que **você propõe** a p
 4. Monte uma folha comparativa (quadros dos exemplos) e descreva 2–3 versões **já com cores e fontes da marca**. Esboço estático: um quadro renderizado (`npx remotion still` do efeito, ou HTML/print) — anime só a opção escolhida.
 
 ## 3.4 Receita
-Escreva `receita.md` respeitando `padrao-geral.md` (ex.: nada sobre o rosto — já planeje cada elemento **abaixo do queixo** e telas divididas com a pessoa recortada na frente): ritmo alvo (plano médio, cortes/min, onde acelerar/respirar), estrutura (gancho → … → CTA), legenda (do brand.json + ajustes), lista de efeitos escolhidos com tempo aproximado e fonte (registry HyperFrames / Remotion custom), sons, música (clima, BPM), formato final. Mostre ao usuário e peça OK.
+Escreva `receita.md` respeitando `padrao-geral.md` (ex.: nada sobre o rosto — já planeje cada elemento **abaixo do queixo** e telas divididas com a pessoa recortada na frente): ritmo alvo (plano médio, cortes/min, onde acelerar/respirar), estrutura (gancho → … → CTA), legenda (do brand.json + ajustes), lista de efeitos escolhidos com tempo aproximado e fonte (registry HyperFrames / Remotion custom), sons, música (clima, BPM), formato final. Preencha a **Assinatura de estilo** (um valor por eixo) e rode `variar_estilo <cliente> --atual vid-N --conferir`: com `PARECIDO_DEMAIS`, troque os eixos apontados antes de mostrar. Mostre ao usuário a receita com uma linha do que muda em relação ao último vídeo ("último: pergunta + lista, médio; este: antes e depois + storytelling, acelerado") e peça OK. Se o usuário pedir para repetir o estilo, registre o pedido em `projeto.md` e siga.
 
 Opcionais (avise licença/custo antes):
 - Abertura/vinheta artística → skill `lemo-opuscar` (estilos **CC BY-NC**: não comercial).
 - Filme de lançamento a partir de telas do produto → **onetake** (licença **não comercial**; uso com cliente exige a versão Pro paga). Por padrão, use só o método de análise de energia acima.
 
 ## 3.5 Rascunho do padrão do cliente (regra 9)
-Receita aprovada e o cliente ainda não tem `<cliente>/marca/padrao.md`? Crie agora a partir de `${CLAUDE_SKILL_DIR}/modelos/padrao.md` com a estrutura, os efeitos, a legenda e o áudio aprovados. Ele é finalizado na fase 8.
+Receita aprovada e o cliente ainda não tem `<cliente>/marca/padrao.md`? Crie agora a partir de `${CLAUDE_SKILL_DIR}/modelos/padrao.md` com a identidade, a legenda base e o CTA em **Fixo** e a estrutura, o ritmo e os efeitos aprovados em **Repertório**. Ele é finalizado na fase 8.

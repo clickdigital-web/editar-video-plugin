@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.3.0 — 2026-12-21
+
+**Identidade fixa, estilo variado**
+- Nova regra 10: os vídeos de um cliente mantêm a identidade (cores, fontes, logo, legenda base, CTA, "não fazer"), mas não saem do mesmo molde de edição.
+- Toda `receita.md` ganha a seção "Assinatura de estilo": gancho, estrutura, ritmo, legenda, transições, efeitos, b-roll, trilha e sons.
+- Novo script `variar_estilo`: mostra o que os últimos vídeos do cliente usaram em cada eixo e sugere o que ainda não foi usado; com `--conferir`, barra (`PARECIDO_DEMAIS`) a receita com gancho ou estrutura iguais ao vídeo anterior, trilha de um dos últimos 3, ou metade ou mais dos eixos iguais ao anterior.
+- `padrao.md` dividido em **Fixo** (sempre igual) e **Repertório** (opções aprovadas para alternar, com o vídeo em que foram usadas). O vídeo aprovado como referência passa a valer pela qualidade e pela identidade, não como modelo de edição.
+- Fase 3 parte do repertório + referências novas e mostra ao usuário o que muda em relação ao último vídeo; fase 6 não repete a trilha dos últimos 3 vídeos nem os efeitos do anterior; fase 8 registra o estilo aprovado no Repertório.
+- Clientes com `padrao.md` e receitas antigos continuam funcionando: o `variar_estilo` avisa quais vídeos não têm assinatura para o agente deduzir pela receita.
+
 ## 1.2.0 — 2026-12-21
 
 **Referências sem login e busca própria**

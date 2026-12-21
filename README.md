@@ -24,7 +24,7 @@ Não precisa decorar: pedindo em palavras ("legenda esse vídeo", "importa o kit
 | 0. Diagnóstico | Verifica e **instala sozinho** Node, ffmpeg, Python, Whisper, yt-dlp, projeto Remotion, CLI do HyperFrames | só plugins e chaves |
 | 1. Briefing | Olha o material, pergunta só o que falta (formato, duração, objetivo, CTA) | — |
 | 2. Identidade visual | Lê cores e fontes reais do site, analisa o Instagram, monta o `brand.json` e uma prancha | ✅ paleta e fontes |
-| 3. Referências | Baixa referências por link (TikTok, YouTube e anúncios da Meta, sem login), **busca referências sozinho** no nicho do cliente, mede ritmo, energia e batida, **pesquisa efeitos** e propõe versões na marca | ✅ receita |
+| 3. Referências | Baixa referências por link (TikTok, YouTube e anúncios da Meta, sem login), **busca referências sozinho** no nicho do cliente, **varia o estilo** em relação aos últimos vídeos do cliente, mede ritmo, energia e batida, **pesquisa efeitos** e propõe versões na marca | ✅ receita |
 | 4. Corte | **Fala:** transcrição palavra a palavra, tira vícios, repetições e silêncios. **Montagem:** escolhe planos e corta na batida. Depois, **trata a voz** sempre: tira ruído, dá presença, deixa o volume constante (com antes e depois para ouvir) | ✅ plano de cortes |
 | 5. Motion e legendas | Legendas por palavra, títulos, chamadas, logo, zoom, b-roll; peças prontas do HyperFrames | (na prévia) |
 | 6. Áudio | Página com 3–4 trilhas (puras e sob a fala real) e opções de efeitos: **o usuário escolhe ouvindo**; licença e créditos automáticos; música abaixa sozinha na fala | ✅ trilha e efeitos |
@@ -156,7 +156,7 @@ As chaves vão no `.env` da pasta de trabalho (modelo em [.env.example](.env.exa
 - `skills/editar/fases/`: um guia por fase, carregado só quando a fase chega.
 - `skills/editar/scripts/`: scripts em Python, multiplataforma. Todos aceitam `--help`.
   - `diagnostico`, `preparar`, `preparar_remotion`: ambiente.
-  - `inventario`, `transcrever`, `folha_quadros`, `ritmo`, `baixar_referencia`, `buscar_referencias`: análise e referências.
+  - `inventario`, `transcrever`, `folha_quadros`, `ritmo`, `baixar_referencia`, `buscar_referencias`, `variar_estilo`: análise, referências e variação de estilo entre vídeos.
   - `prancha_marca`, `kit_marca`: marca e kit compartilhável.
   - `cortar`: aplica o `edl.json`.
   - `tratar_voz`: tratamento da voz depois do corte (DeepFilterNet, ou o filtro RNNoise do ffmpeg com o modelo em `modelos/rnnoise/`).
