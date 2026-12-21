@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0 — 2026-12-21
+
+**Referências sem login e busca própria**
+- A fase 3 passa a buscar referências sozinha em todo vídeo (3.2), além das que o usuário manda: Biblioteca de Anúncios da Meta pelo conector da Meta (oferecido uma vez por cliente se não estiver ligado), TikTok e YouTube Shorts sem login, e referências já baixadas em vídeos anteriores do cliente.
+- Novo script `buscar_referencias`: `--termo` (YouTube, só vídeos curtos), `--tiktok @perfil`, `--youtube @canal` e `--locais <cliente>`; grava `candidatos.md` ordenado por visualizações.
+- `baixar_referencia` aceita o número de um anúncio da Biblioteca de Anúncios da Meta, avisa `PEDE_LOGIN` (Instagram) e `SEM_VIDEO` (anúncio de imagem) com o que fazer, não repete a origem em `fontes.md` e não gera mais nomes com `：`.
+- Instagram: o agente não abre navegador para logar nem descarta o link em silêncio; procura o mesmo criativo na Meta, o mesmo perfil no TikTok/YouTube ou pede o arquivo.
+- `padrao.md` ganha a seção "Perfis de referência" (perfis do TikTok/YouTube, páginas da Meta e termos de busca do cliente).
+
 ## 1.1.0 — 2026-12-17
 
 **Voz tratada em todo vídeo**

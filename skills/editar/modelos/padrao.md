@@ -8,6 +8,13 @@ Atualizado em: AAAA-MM-DD (vid-N)
 ## Vídeo(s) de referência aprovados
 - `vid-N/exportacao/final.mp4` — receita `vid-N/receita.md`, gerador de tempos `vid-N/trabalho/gerar_edicao.py` — aprovado em AAAA-MM-DD ("esse é o padrão")
 
+## Perfis de referência
+> Usados pela fase 3.2 para buscar referências sozinho (sem login). Acrescente os que renderam boas referências.
+- TikTok: @…
+- YouTube: @…
+- Meta (Biblioteca de Anúncios): páginas/concorrentes a acompanhar · `Meta: não` se o usuário não quis ligar o conector
+- Termos de busca: …
+
 ## Gravação típica
 - Ex.: celular vertical 576×1024, sala clara, plano médio sentado. Implicações: upscale, recorte de fundo funciona bem.
 
