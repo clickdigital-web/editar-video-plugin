@@ -47,14 +47,14 @@ Nada é cortado ou renderizado sem a sua aprovação, e o material bruto nunca �
 No Claude Code:
 
 ```
-/plugin marketplace add clickdigitalmkt/editar-video-plugin
+/plugin marketplace add clickdigital-web/editar-video-plugin
 /plugin install editar-video@click-video
 ```
 
 Ou pelo terminal:
 
 ```
-claude plugin marketplace add clickdigitalmkt/editar-video-plugin
+claude plugin marketplace add clickdigital-web/editar-video-plugin
 claude plugin install editar-video@click-video
 ```
 
@@ -72,7 +72,7 @@ O Claude Code deixa a atualização automática **desligada** em marketplaces de
 {
   "extraKnownMarketplaces": {
     "click-video": {
-      "source": { "source": "github", "repo": "clickdigitalmkt/editar-video-plugin" },
+      "source": { "source": "github", "repo": "clickdigital-web/editar-video-plugin" },
       "autoUpdate": true
     }
   }

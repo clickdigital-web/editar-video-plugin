@@ -17,7 +17,7 @@ The plugin speaks Brazilian Portuguese by default. Phase guides and script help 
 ## Install
 
 ```
-/plugin marketplace add clickdigitalmkt/editar-video-plugin
+/plugin marketplace add clickdigital-web/editar-video-plugin
 /plugin install editar-video@click-video
 ```
 
@@ -49,7 +49,7 @@ Claude Code keeps auto-update **off** for third-party marketplaces, and the mark
 {
   "extraKnownMarketplaces": {
     "click-video": {
-      "source": { "source": "github", "repo": "clickdigitalmkt/editar-video-plugin" },
+      "source": { "source": "github", "repo": "clickdigital-web/editar-video-plugin" },
       "autoUpdate": true
     }
   }
