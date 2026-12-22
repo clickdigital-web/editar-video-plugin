@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.4.1 — 2026-12-22
+- Narração: limite de 5 minutos para a fila do plano grátis da ElevenLabs, sem repetir a geração (cobraria de novo); depois disso, o usuário escolhe entre esperar e usar o Gemini.
+
 ## 1.4.0 — 2026-12-22
 
 **Narração por IA**
