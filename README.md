@@ -21,13 +21,14 @@ Não precisa decorar: pedindo em palavras ("legenda esse vídeo", "importa o kit
 
 | Fase | O que acontece | Você aprova? |
 |---|---|---|
-| 0. Diagnóstico | Verifica e **instala sozinho** Node, ffmpeg, Python, Whisper, yt-dlp, projeto Remotion, CLI do HyperFrames | só plugins e chaves |
+| 0. Diagnóstico | Verifica e **instala sozinho** Node, ffmpeg, Python, Whisper, yt-dlp, projeto Remotion, CLI do HyperFrames | só plugins, conectores e chaves |
 | 1. Briefing | Olha o material, pergunta só o que falta (formato, duração, objetivo, CTA) | — |
 | 2. Identidade visual | Lê cores e fontes reais do site, analisa o Instagram, monta o `brand.json` e uma prancha | ✅ paleta e fontes |
 | 3. Referências | Baixa referências por link (TikTok, YouTube e anúncios da Meta, sem login), **busca referências sozinho** no nicho do cliente, **varia o estilo** em relação aos últimos vídeos do cliente, mede ritmo, energia e batida, **pesquisa efeitos** e propõe versões na marca | ✅ receita |
 | 4. Corte | **Fala:** transcrição palavra a palavra, tira vícios, repetições e silêncios. **Montagem:** escolhe planos e corta na batida. Depois, **trata a voz** sempre: tira ruído, dá presença, deixa o volume constante (com antes e depois para ouvir) | ✅ plano de cortes |
+| 4b. Narração por IA | Para vídeo sem voz gravada: gera 2–3 vozes na ElevenLabs (ou Gemini) e sincroniza cada palavra com o motion | ✅ roteiro e voz |
 | 5. Motion e legendas | Legendas por palavra, títulos, chamadas, logo, zoom, b-roll; peças prontas do HyperFrames | (na prévia) |
-| 6. Áudio | Página com 3–4 trilhas (puras e sob a fala real) e opções de efeitos: **o usuário escolhe ouvindo**; licença e créditos automáticos; música abaixa sozinha na fala | ✅ trilha e efeitos |
+| 6. Áudio | Página com 3–4 trilhas (puras e sob a fala real) e opções de efeitos: **o usuário escolhe ouvindo**; sons da Mixkit e da HeyGen, com licença e créditos anotados; música abaixa sozinha na fala | ✅ trilha e efeitos |
 | 7. Render e conferência | Prévia, render final, checagem de cada corte, legendas, cores e volume (até 3 rodadas) | ✅ prévia |
 | 8. Exportação | MP4 a -14 LUFS, `.srt`, créditos e **padrão do cliente atualizado** | — |
 
@@ -134,6 +135,8 @@ O kit também pode morar num repositório git (privado) ou numa pasta compartilh
 
 | Opcional | Para quê | Custo |
 |---|---|---|
+| ElevenLabs (conector no Claude) | Narração por IA em vídeos sem voz gravada: 1ª opção | Cota grátis mensal, com login e sem chave. Uso comercial só nos planos pagos |
+| Gemini (`GEMINI_API_KEY`) | Narração por IA: alternativa à ElevenLabs | Pago por uso (centavos por vídeo) |
 | ElevenLabs Scribe | Transcrição mais fiel a "ãh", "né" e risadas | Pago por hora de áudio. A cota grátis não permite uso comercial |
 | Freesound API | Mais efeitos sonoros | Chave grátis. O uso comercial da API tem termos próprios |
 | Gemini (gbro-collage-broll) | B-roll gerado em estilo colagem | Pago por uso |
@@ -143,7 +146,7 @@ As chaves vão no `.env` da pasta de trabalho (modelo em [.env.example](.env.exa
 
 ## Licenças de terceiros: atenção
 
-- **Sons e músicas:** cada arquivo tem a própria licença. O plugin registra origem, autor e licença em `creditos.md`. Alguns sons do `@remotion/sfx` são memes sem licença livre; evite usá-los em vídeo de cliente.
+- **Sons, músicas e vozes:** cada arquivo tem a própria licença. O plugin usa o que você escolher, registra origem, autor e licença em `creditos.md` e avisa quando há restrição; a decisão de publicar é sua. Alguns sons do `@remotion/sfx` são memes sem licença livre; evite usá-los em vídeo de cliente.
 - **[onetake](https://github.com/feitangyuan/onetake):** licença **não comercial**. Usamos só o método de análise de energia, nenhum código. Para usar a ferramenta com clientes, é preciso a versão Pro.
 - **[lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar):** os estilos são **CC BY-NC (não comercial)**. O plugin avisa antes de usar.
 - **Fontes comerciais** do cliente só entram se você tiver o arquivo e a licença. Senão, o plugin propõe uma alternativa gratuita.
@@ -162,7 +165,8 @@ As chaves vão no `.env` da pasta de trabalho (modelo em [.env.example](.env.exa
   - `tratar_voz`: tratamento da voz depois do corte (DeepFilterNet, ou o filtro RNNoise do ffmpeg com o modelo em `modelos/rnnoise/`).
   - `recortar_trechos`: recorte de fundo só nos trechos que usam a pessoa recortada.
   - `renderizar`: monta as props e renderiza no Remotion em blocos com cache (`blocos.py`): num ajuste, só os trechos afetados são renderizados de novo.
-  - `buscar_sons`: Freesound.
+  - `narrar`: narração por IA (opções de voz, página de escolha e tempo de cada palavra).
+  - `buscar_sons`: trilhas e efeitos da Mixkit; efeitos do Freesound.
   - `escolher_sons`: página para o usuário ouvir e escolher trilha e efeitos, e registro da escolha.
   - `conferir`, `exportar`: conferência e exportação.
 - `skills/editar/modelos/`: `brand.json`, `projeto.md`, `receita.md`, o extrator de marca para o navegador e o projeto-modelo do Remotion (composição `Edicao`, legendas, elementos e pasta `efeitos/` para efeitos personalizados).

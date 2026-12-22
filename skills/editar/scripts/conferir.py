@@ -20,6 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from comum import garantir_utf8, info_midia, ler_json, rodar, salvar_json  # noqa: E402
+from narrar import narracao_atual  # noqa: E402
 
 
 def aviso_tratamento(v: Path) -> str | None:
@@ -27,6 +28,8 @@ def aviso_tratamento(v: Path) -> str | None:
     trab = next((p for p in (Path(v).parent, *Path(v).parents) if p.name == "trabalho"), None)
     if trab is None or (trab / "audio" / "tratamento.json").exists():
         return None
+    if narracao_atual(trab):
+        return None  # narração por IA (narrar): não há gravação para tratar
     pal = trab / "cortado.palavras.json"
     if not pal.exists() or not json.loads(pal.read_text(encoding="utf-8-sig") or "[]"):
         return None  # montagem sem fala: não há voz para tratar

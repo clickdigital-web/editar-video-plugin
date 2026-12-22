@@ -13,8 +13,12 @@ Objetivo: deixar tudo pronto **sozinho**, antes de tocar no vídeo.
 3. **Skills do Remotion e do HyperFrames.** A fonte final é a lista de skills disponível para você nesta sessão: se aparecem `remotion:*` e `hyperframes:*`, está ok, mesmo que o script diga "não detectado". Se faltar, pergunte **uma vez**, com as duas opções:
    - **Plugin (recomendado)** — o usuário roda no Claude Code: `/plugin marketplace add remotion-dev/claude-code-plugin` e `/plugin install remotion@remotion`; `/plugin marketplace add heygen-com/hyperframes` e instala o plugin `hyperframes` (confira os nomes atuais na documentação oficial antes de passar). Depois `/reload-plugins`.
    - **Automático** — você instala as skills na pasta do projeto: `npx skills add heygen-com/hyperframes` e, dentro de `.editar-video/remotion`, `npx remotion skills add` (confirme os comandos atuais em remotion.dev/docs/ai e no README do HyperFrames). Ficam disponíveis na próxima sessão; nesta, siga usando `remotion-docs`/documentação direto.
-4. **Chaves opcionais** (`FREESOUND_API_KEY`, `ELEVENLABS_API_KEY`, `GEMINI_API_KEY`): não peça agora. Só quando o recurso for necessário; aí ensine a criar (doc oficial), o usuário cola no `.env` da pasta de trabalho, e você testa.
-5. Rode o diagnóstico de novo até `PRONTO`. Registre no `projeto.md` (quando existir) o que foi instalado.
+4. **Voz por IA (conector da ElevenLabs).** O script não enxerga conectores: veja se a sessão tem ferramentas da ElevenLabs (`creative_generate_speech`; se houver ToolSearch, procure "elevenlabs speech").
+   - **Ligado:** diga em uma linha e siga.
+   - **Não ligado:** peça **uma vez** para conectar (tem cota grátis, sem chave). Com `suggest_connectors` na sessão, mostre o cartão; senão, passe o caminho: configurações do Claude › Conectores › adicionar conector personalizado › `https://api.elevenlabs.io/v1/mcp` e fazer login ([doc oficial](https://elevenlabs.io/docs/eleven-api/resources/mcp-server)). Só o usuário faz o login.
+   - **Não quis:** a alternativa é o Gemini, com `GEMINI_API_KEY` no `.env` da pasta de trabalho (https://aistudio.google.com/apikey). Se o vídeo não vai ter narração, nenhuma das duas é necessária: siga. Anote a resposta em `padrao-geral.md` › Áudio (`Voz por IA: …`) para não perguntar em todo vídeo.
+5. **Chaves opcionais** (`FREESOUND_API_KEY`, `ELEVENLABS_API_KEY` só para o Scribe, `GEMINI_API_KEY`): não peça agora. Só quando o recurso for necessário; aí ensine a criar (doc oficial), o usuário cola no `.env` da pasta de trabalho, e você testa.
+6. Rode o diagnóstico de novo até `PRONTO`. Registre no `projeto.md` (quando existir) o que foi instalado.
 
 ## Se algo falhar
 Leia o erro, procure na documentação oficial da ferramenta, tente a alternativa oficial. Só depois de 2 tentativas diferentes explique ao usuário o que falta, com o passo a passo.

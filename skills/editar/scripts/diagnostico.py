@@ -34,8 +34,8 @@ INSTALAR = {
 
 CHAVES = {
     "FREESOUND_API_KEY": "Efeitos sonoros extras do Freesound (opcional)",
-    "ELEVENLABS_API_KEY": "Transcrição Scribe mais fiel a vícios de fala (opcional, pago)",
-    "GEMINI_API_KEY": "B-roll em colagem com gbro-collage-broll (opcional, pago)",
+    "ELEVENLABS_API_KEY": "Transcrição Scribe mais fiel a vícios de fala (opcional, pago; a narração usa o conector, não a chave)",
+    "GEMINI_API_KEY": "Narração por IA, alternativa ao conector da ElevenLabs; e b-roll em colagem (opcional, pago por uso)",
 }
 
 
@@ -136,6 +136,11 @@ def diagnosticar(rapido=False) -> dict:
                           "não detectado por arquivo — confira a lista de skills da sessão (app desktop instala por outro caminho)",
                           "Se também não estiver na lista de skills: PERGUNTAR plugin ou download automático (fases/0-diagnostico.md)",
                           quem="perguntar", impede=impede, opcional=True))
+
+    # Conector da ElevenLabs: vive na conta do Claude, nenhum arquivo local mostra se está ligado
+    itens.append(item("conector elevenlabs", False, "o script não enxerga conectores: confira as ferramentas da sessão",
+                      "Ferramentas da ElevenLabs (creative_generate_speech) na sessão = ligado. Se não: PEDIR para conectar "
+                      "(fases/0-diagnostico.md)", quem="conferir", impede="narração por IA com cota grátis", opcional=True))
 
     # Chaves opcionais
     env = carregar_env()

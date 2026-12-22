@@ -34,6 +34,7 @@ Atualizado em: AAAA-MM-DD (vid-N)
 - Usados:
 - Não quer:
 - Música: clima, fonte, volume sob a fala.
+- Voz da narração (IA): nome, fonte e id da voz aprovada, se houver
 - Tratamento da voz: auto (auto | leve | forte | desligado)
 
 ## Não fazer (correções do usuário)

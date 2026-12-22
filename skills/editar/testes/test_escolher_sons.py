@@ -60,9 +60,11 @@ class TestEscolherSons(unittest.TestCase):
         self.assertEqual([t["rotulo"] for t in c["trilhas"]], ["Trilha 1", "Trilha 2", "Trilha 3"])
         self.assertEqual([e["rotulo"] for e in c["efeitos"]], ["Whoosh A", "Whoosh B", "Pop A", "Pop B", "Pop C"])
 
-    def test_sem_licenca_falha(self):
-        with self.assertRaisesRegex(ValueError, "licen"):
-            ler_candidatos(montar_vid(self.raiz, com_licenca=False))
+    def test_sem_licenca_avisa_e_nao_bloqueia(self):
+        vid = montar_vid(self.raiz, com_licenca=False)
+        self.assertIn("confira antes de publicar", ler_candidatos(vid)["trilhas"][0]["licenca"])
+        registrar(vid, "Trilha 1")
+        self.assertIn("confira antes de publicar", (vid / "creditos.md").read_text(encoding="utf-8"))
 
     def test_arquivo_inexistente_falha(self):
         vid = montar_vid(self.raiz)

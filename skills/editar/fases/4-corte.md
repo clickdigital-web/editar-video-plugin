@@ -4,6 +4,8 @@ Todo corte vira `vid-N/trabalho/edl.json` (formato no topo de `scripts/cortar.py
 `python "${CLAUDE_SKILL_DIR}/scripts/rodar.py" cortar vid-N/trabalho/edl.json [--preview]`.
 **Nunca rode o corte antes de o usuário aprovar o plano.**
 
+**Vídeo sem gravação de voz, com narração por IA?** Siga `narracao.md` no lugar desta fase.
+
 ## Modo fala (método video-use)
 1. `transcrever vid-N/bruto` (saída padrão: `vid-N/trabalho/transcricao/` — é o caminho que o `cortar` procura; `--saida` recebe uma **pasta**, não um arquivo) (Whisper local; o prompt preserva "ãh", "né", "tipo"). Se o usuário escolheu Scribe e há `ELEVENLABS_API_KEY`: `--motor scribe` (confira o `model_id` atual na doc oficial da ElevenLabs e passe via env `SCRIBE_MODELO`).
 2. Leia `trabalho/transcricao/transcricao.md`: `[início-fim]` por frase, `~ pausa` (pontos de corte seguros), `*vícios*`.

@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.4.0 — 2026-12-22
+
+**Narração por IA**
+- Novo guia `fases/narracao.md` e novo script `narrar`, para vídeos sem voz gravada: guarda 2–3 opções de voz, gera a página para ouvir e, com a escolha, monta o `cortado.mp4` e o tempo de cada palavra para o motion.
+- ElevenLabs pelo conector do Claude é a primeira opção (cota grátis, sem chave); Gemini, com `GEMINI_API_KEY` no `.env`, é a alternativa. Modelos de voz locais ficam de fora.
+- Fase 0 confere se o conector da ElevenLabs está ligado e pede a conexão se não estiver.
+- `conferir` não cobra mais o `tratar_voz` quando a voz é narração por IA.
+
+**Sons**
+- `buscar_sons` busca trilhas e efeitos na Mixkit, sem chave, e passa a usá-la por padrão. O Freesound agora pede `--fonte freesound`.
+- Fase 6 combina Mixkit e HeyGen nas opções da página.
+
+**Licença vira aviso**
+- O plugin usa o que o usuário escolher. Som sem licença informada não trava mais o `escolher_sons`: entra com "confira antes de publicar" na página e em `creditos.md`. Vale também para vozes.
+
 ## 1.3.0 — 2026-12-21
 
 **Identidade fixa, estilo variado**

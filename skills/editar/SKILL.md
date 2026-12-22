@@ -1,6 +1,6 @@
 ---
 name: editar
-description: Edita um vídeo completo (Reels, Shorts, TikTok, vídeos horizontais) a partir do material bruto com o fluxo da Click — ambiente automático, identidade visual do cliente, referências, corte por fala ou montagem, motion e legendas na marca com Remotion e HyperFrames, sons com licença, render, autoconferência e exportação. Use quando o usuário pedir para editar, montar, finalizar ou "deixar com a cara da marca" um vídeo, ou mencionar material bruto, Reels ou vídeo de cliente. Se o pedido for só legenda, só corte ou só a identidade/kit do cliente, use as skills legendar, cortar ou marca.
+description: Edita um vídeo completo (Reels, Shorts, TikTok, vídeos horizontais) a partir do material bruto com o fluxo da Click — ambiente automático, identidade visual do cliente, referências, corte por fala ou montagem, motion e legendas na marca com Remotion e HyperFrames, narração por IA (ElevenLabs ou Gemini), sons escolhidos pelo usuário, render, autoconferência e exportação. Use quando o usuário pedir para editar, montar, finalizar ou "deixar com a cara da marca" um vídeo, ou mencionar material bruto, Reels ou vídeo de cliente. Se o pedido for só legenda, só corte ou só a identidade/kit do cliente, use as skills legendar, cortar ou marca.
 argument-hint: "[pasta do vídeo ou pedido, ex.: vid-2 cliente Padaria Sol]"
 ---
 
@@ -17,6 +17,7 @@ Você conduz a edição inteira, em fases, sempre nesta ordem. Cada fase tem um 
 | 2 Identidade visual | `2-marca.md` | `<cliente>/marca/brand.json` + prancha + `marca.md` | **paleta e fontes** |
 | 3 Referências | `3-referencias.md` | `vid-N/receita.md` (com Assinatura de estilo diferente dos últimos vídeos) + rascunho de `<cliente>/marca/padrao.md` | **receita e efeitos** |
 | 4 Corte | `4-corte.md` | `trabalho/edl.json` → `cortado.mp4` com voz tratada | **plano de cortes** |
+| 4 (sem voz gravada) Narração por IA | `narracao.md` | `trabalho/voz/` → `cortado.mp4` com a narração | **roteiro e voz** (ouvindo as opções) |
 | 5 Motion e legendas | `5-motion.md` | `trabalho/edicao.json` | — (vê na prévia) |
 | 6 Áudio | `6-audio.md` | escolha de sons + `creditos.md` | **trilha e efeitos** (ouvindo as opções) |
 | 7 Render e conferência | `7-render.md` | `render.mp4` conferido | **prévia** |

@@ -25,6 +25,7 @@ Leia `padrao-geral.md` (pasta de trabalho) e, se o cliente já tem pasta (`<clie
 - Plataforma e formato — padrão Reels 9:16 1080×1920 30fps.
 - Duração alvo e objetivo (vender, ensinar, anunciar, engajar) — e qual a ação final (CTA).
 - O que precisa ficar / sair.
+- **Sem voz gravada** (motion, anúncio animado): vai ter narração por IA? Se sim, siga `narracao.md` no lugar da fase 4.
 - Efeitos ou estilo desejados; referências (arquivos em `referencias/` ou links).
 
 Registre tudo em `projeto.md` (seção Briefing) e siga para a fase 2.

@@ -1,7 +1,7 @@
 {
   "name": "editar-video",
-  "version": "1.3.0",
-  "description": "Fluxo completo de edição de vídeo no Claude Code: ambiente automático, identidade visual do cliente, referências, corte por fala ou montagem, motion e legendas na marca (Remotion + HyperFrames), voz tratada, sons escolhidos pelo usuário com licença, render e conferência.",
+  "version": "1.4.0",
+  "description": "Fluxo completo de edição de vídeo no Claude Code: ambiente automático, identidade visual do cliente, referências, corte por fala ou montagem, motion e legendas na marca (Remotion + HyperFrames), voz tratada ou narração por IA, sons escolhidos pelo usuário, render e conferência.",
   "author": { "name": "Click" },
   "license": "MIT",
   "keywords": ["video", "edicao", "reels", "remotion", "hyperframes", "ffmpeg", "whisper", "legendas"]

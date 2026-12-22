@@ -66,7 +66,7 @@ claude plugin update editar-video@click-video
 ## Requirements and costs
 Claude Code (desktop app recommended) on Windows, macOS or Linux. Python, Node 22+ and ffmpeg are installed automatically if missing.
 
-Everything is free by default: local Whisper, Remotion, HyperFrames and ffmpeg. Optional paid services are ElevenLabs Scribe, the Gemini-based collage b-roll and the Remotion company license. Remotion is free for individuals and teams of up to 3 people.
+Everything is free by default: local Whisper, Remotion, HyperFrames and ffmpeg. Voice-over for videos without recorded speech uses the ElevenLabs connector (free monthly quota, non-commercial on the free plan), with the Gemini API as an alternative. Optional paid services are ElevenLabs Scribe, the Gemini-based collage b-roll and the Remotion company license. Remotion is free for individuals and teams of up to 3 people.
 
 Third-party license notes (onetake and lemo-opuscar are non-commercial) and credits are in the [Portuguese README](README.md).
 

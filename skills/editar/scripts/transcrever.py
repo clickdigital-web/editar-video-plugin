@@ -34,7 +34,7 @@ def extrair_audio(arquivo: Path, destino: Path) -> Path:
     return destino
 
 
-def whisper(arquivo: Path, idioma: str, modelo: str) -> list[dict]:
+def whisper(arquivo: Path, idioma: str, modelo: str, contexto: str | None = None) -> list[dict]:
     import subprocess
     import numpy as np
     from faster_whisper import WhisperModel
@@ -44,7 +44,7 @@ def whisper(arquivo: Path, idioma: str, modelo: str) -> list[dict]:
     audio = np.frombuffer(pcm, dtype=np.int16).astype(np.float32) / 32768
     m = WhisperModel(modelo, device="cpu", compute_type="int8", download_root=str(pasta_ambiente() / "modelos"))
     segs, _ = m.transcribe(audio, language=idioma, word_timestamps=True, vad_filter=False,
-                           initial_prompt=PROMPT_VICIOS.get(idioma), condition_on_previous_text=False)
+                           initial_prompt=contexto or PROMPT_VICIOS.get(idioma), condition_on_previous_text=False)
     out = []
     for s in segs:
         for w in s.words or []:

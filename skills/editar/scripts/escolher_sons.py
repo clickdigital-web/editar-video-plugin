@@ -11,6 +11,7 @@ candidatos.json (escrito pelo Claude a partir das fontes da fase 6):
               "inicioFonte": 2.4, "bpm": 118}],
  "efeitos": [{"categoria": "Whoosh", "arquivo": "trabalho/sons/whoosh.mp3", "nome": "...", "licenca": "...",
               "origem": "...", "autor": "..."}]}
+"licenca" é informativa: aparece na página e em creditos.md; sem ela o item entra com um aviso.
 Rótulos: "Trilha 1..N"; efeitos "<Categoria> A/B/C" por categoria, na ordem do arquivo.
 Histórico do cliente: <cliente>/marca/padrao.md, seção "## Áudio", linhas "- Usados: a.mp3, b.mp3" e "- Não quer: c.mp3".
 """
@@ -33,6 +34,7 @@ from comum import garantir_utf8, info_midia, ler_json, rodar, salvar_json  # noq
 DUR_PREVIA = 15.0
 VOLUME_SOB_FALA = 0.08
 DUR_TRILHA_PURA = 30.0
+SEM_LICENCA = "Licença não informada: confira antes de publicar"
 
 
 def ler_candidatos(vid: Path) -> dict:
@@ -44,7 +46,7 @@ def ler_candidatos(vid: Path) -> dict:
         if not item.get("arquivo") or not (vid / item["arquivo"]).exists():
             raise ValueError(f"Arquivo não encontrado para {nome!r}: {item.get('arquivo')}")
         if not str(item.get("licenca", "")).strip():
-            raise ValueError(f"Sem licença registrada para {nome!r} (regra 4: toda trilha/efeito precisa de licença)")
+            item["licenca"] = SEM_LICENCA  # avisa na página e nos créditos, não bloqueia (regra 4)
     for i, t in enumerate(trilhas, 1):
         t["rotulo"] = f"Trilha {i}"
     contagem: dict[str, int] = {}
